@@ -51,3 +51,7 @@ pythonpath = ["timesheet_project"]
 testpaths = ["tests", "timesheet_project"]
 python_files = ["tests.py", "test_*.py"]
 
+
+[tool.coverage.run]
+source = ["timesheet_project"]
+omit = ["*/migrations/*", "*/tests.py", "*/test_*.py"]
