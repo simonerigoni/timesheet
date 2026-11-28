@@ -54,7 +54,7 @@ Set up the project with `uv sync` from the project folder. Then run checks with 
 
 The calendar views are based on this awesome [post](https://www.huiwenteo.com/normal/2018/07/24/django-calendar.html) from [www.huiwenteo.com](https://www.huiwenteo.com)
 
-The dropdown is from this [post](https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://bootstrapious.com)
+The dropdown is from this [post](https://web.archive.org/web/20190717091931/https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://web.archive.org/web/20240806083243/https://bootstrapious.com/)
 
 ## Running the code
 
