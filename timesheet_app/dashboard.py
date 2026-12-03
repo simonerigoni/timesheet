@@ -64,10 +64,12 @@ def _worked_hours(day: WorkingDay) -> int:
 
 def year_dashboard(year: int, annual_leave_days: int | None = None) -> YearDashboard:
     """Summary numbers and per-month series for one year. A year with no data is all zeros."""
-    if annual_leave_days is None:
-        annual_leave_days = settings.TIMESHEET_ANNUAL_LEAVE_DAYS
-
-    daily_hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
+    allowance = (
+        annual_leave_days
+        if annual_leave_days is not None
+        else int(settings.TIMESHEET_ANNUAL_LEAVE_DAYS)
+    )
+    daily_hours = int(settings.TIMESHEET_DEFAULT_DAILY_HOURS)
     target_by_month = [0] * 12
     worked_by_month = [0] * 12
     vacation_hours = 0
@@ -98,7 +100,7 @@ def year_dashboard(year: int, annual_leave_days: int | None = None) -> YearDashb
         target=target,
         overtime=hours_worked - target,
         leave_taken=leave_taken,
-        leave_left=annual_leave_days - leave_taken,
-        annual_leave_days=annual_leave_days,
+        leave_left=allowance - leave_taken,
+        annual_leave_days=allowance,
         months=months,
     )

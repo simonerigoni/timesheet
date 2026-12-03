@@ -14,6 +14,7 @@
 | timesheet\_app/admin.py                                |        0 |        0 |    100% |
 | timesheet\_app/apps.py                                 |        4 |        0 |    100% |
 | timesheet\_app/bulk\_edit.py                           |       23 |        1 |     96% |
+| timesheet\_app/dashboard.py                            |       42 |        0 |    100% |
 | timesheet\_app/forms.py                                |       44 |        2 |     95% |
 | timesheet\_app/management/\_\_init\_\_.py              |        0 |        0 |    100% |
 | timesheet\_app/management/commands/\_\_init\_\_.py     |        0 |        0 |    100% |
@@ -22,12 +23,12 @@
 | timesheet\_app/reports.py                              |       36 |        0 |    100% |
 | timesheet\_app/utils.py                                |       70 |        2 |     97% |
 | timesheet\_app/validators.py                           |       26 |        2 |     92% |
-| timesheet\_app/views.py                                |      143 |        1 |     99% |
+| timesheet\_app/views.py                                |      149 |        1 |     99% |
 | timesheet\_app/years.py                                |       31 |        0 |    100% |
 | timesheet\_project/\_\_init\_\_.py                     |        0 |        0 |    100% |
 | timesheet\_project/asgi.py                             |        6 |        6 |      0% |
-| timesheet\_project/config.py                           |       86 |       10 |     88% |
-| timesheet\_project/settings.py                         |       37 |       10 |     73% |
+| timesheet\_project/config.py                           |       90 |       11 |     88% |
+| timesheet\_project/settings.py                         |       39 |       11 |     72% |
 | timesheet\_project/urls.py                             |        7 |        0 |    100% |
 | timesheet\_project/wsgi.py                             |        6 |        6 |      0% |
-| **TOTAL**                                              |  **679** |   **43** | **94%** |
+| **TOTAL**                                              |  **733** |   **45** | **94%** |
