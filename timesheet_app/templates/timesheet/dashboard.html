@@ -83,7 +83,12 @@
             }
           ]
         },
-        options: { responsive: true }
+        options: {
+          responsive: true,
+          scales: {
+            yAxes: [{ ticks: { beginAtZero: true } }]
+          }
+        }
       });
       new Chart(document.getElementById("leave-chart").getContext("2d"), {
         type: "doughnut",
