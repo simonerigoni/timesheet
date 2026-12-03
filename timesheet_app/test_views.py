@@ -344,6 +344,7 @@ def test_massive_edit_only_touches_days_in_the_range(client: Client, week):
         ("Sick Leave Hours", "sick_leave_hours"),
         ("Generic Permit Hours", "generic_permit_hours"),
         ("Smartworking Hours", "smartworking_hours"),
+        ("Reduction of Working Hours", "reduction_working_hours"),
     ],
 )
 def test_massive_edit_hours_type_applies_to_working_days_only(client: Client, week, choice, field):
@@ -362,3 +363,15 @@ def test_massive_edit_with_an_end_before_the_start_shows_an_error(client: Client
     )
     assert response.context["submitted"] == 2
     assert TimesheetDay.objects.filter(day_type="NWD").count() == 2
+
+
+def test_massive_edit_with_an_invalid_date_shows_an_error(client: Client, week):
+    response = _massive_edit(client, start="05/01/2099", **{"timesheet-day-input": "Working Day"})
+    assert response.status_code == 200
+    assert response.context["submitted"] == 2
+
+
+def test_massive_edit_without_a_choice_goes_back_to_the_first_step(client: Client):
+    response = client.post("/massive_edit/", {"type-input-filter": ""})
+    assert response.status_code == 200
+    assert response.context["type_day"] == 0

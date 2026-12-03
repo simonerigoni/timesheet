@@ -48,7 +48,7 @@ def get_hour_data(years: list[int]) -> dict[str, int]:
     return hour_data
 
 
-def get_paycheck_data(years: list[int]) -> dict:
+def get_paycheck_data(years: list[int]) -> dict[int | str, tuple]:
     """Paychecks of the years as rows of (kind, month, gross, net, difference).
 
     The kind tells the template what the row is: 0 is one paycheck (keyed by its id, the template
@@ -56,6 +56,7 @@ def get_paycheck_data(years: list[int]) -> dict:
     1 is the "Total" or "Average" row. Paychecks without money are left out of both.
     """
     paychecks = Paycheck.objects.filter(date__year__in=years).order_by("date__month", "id")
+    rows: dict[int | str, tuple]
     if len(years) > 1:
         rows = _add_up_months(paychecks)
     else:
@@ -86,7 +87,7 @@ def get_paycheck_data(years: list[int]) -> dict:
     return rows
 
 
-def _add_up_months(paychecks) -> dict[int, tuple]:
+def _add_up_months(paychecks) -> dict[int | str, tuple]:
     """Add up the paychecks of the same month, whatever their year."""
     sums: dict[int, tuple[float, float, float]] = {}
     for paycheck in paychecks:

@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views import generic
 
+from .bulk_edit import DAY_TYPES, HOURS_FIELDS, set_day_type, set_hours_type
 from .forms import PaycheckForm, TimesheetDayForm, WorkingDayForm
 from .models import Paycheck, TimesheetDay, WorkingDay
 from .reports import get_day_data, get_hour_data, get_paycheck_data, get_years
@@ -187,101 +188,48 @@ def paycheck(request, paycheck_id):
     return render(request, "timesheet/form.html", {"form": form})
 
 
+# What the massive edit page shows: first the kind of day to edit, then the dates and the change.
+CHOOSE_KIND_OF_DAY, EDIT_TIMESHEET_DAYS, EDIT_WORKING_DAYS = 0, 1, 2
+KINDS_OF_DAY = {"Timesheet Day": EDIT_TIMESHEET_DAYS, "Working Day": EDIT_WORKING_DAYS}
+# The message of the page: nothing, "Edit submitted successfully" or "Error".
+NOT_SUBMITTED, SUBMITTED, FAILED = 0, 1, 2
+
+
+def _apply_massive_edit(post):
+    """Apply the submitted change to the date range and return what the page should say."""
+    try:
+        start = datetime.strptime(post.get("start-date-input", ""), "%Y-%m-%d").date()
+        end = datetime.strptime(post.get("end-date-input", ""), "%Y-%m-%d").date()
+    except ValueError:
+        return FAILED
+    if start > end:
+        return FAILED
+
+    day_type = DAY_TYPES.get(post.get("timesheet-day-input", ""))
+    hours_field = HOURS_FIELDS.get(post.get("working-day-input", ""))
+    if day_type:
+        set_day_type(start, end, day_type)
+    elif hours_field:
+        set_hours_type(start, end, hours_field)
+    else:
+        return NOT_SUBMITTED
+    return SUBMITTED
+
+
 def massive_edit(request):
-    init_start_date_input = date.today().strftime("%Y-%m-%d")
-    init_end_date_input = date.today().strftime("%Y-%m-%d")
-    submitted = 0
-    type_day = 0
+    """Change many days at once, in two steps: the kind of day, then the dates and the change."""
+    today = date.today().isoformat()
+    context = {
+        "type_day": CHOOSE_KIND_OF_DAY,
+        "submitted": NOT_SUBMITTED,
+        "init_start_date_input": today,
+        "init_end_date_input": today,
+    }
     if request.method == "POST":
-        if "Timesheet Day" in request.POST.get("type-input-filter", ""):
-            type_day = 1
-            pass
-        elif "Working Day" in request.POST.get("type-input-filter", ""):
-            type_day = 2
-        else:
-            start_date = datetime.strptime(request.POST["start-date-input"], "%Y-%m-%d").date()
-            end_date = datetime.strptime(request.POST["end-date-input"], "%Y-%m-%d").date()
-            # print(start_date)
-            # print(end_date)
-            timesheetdays = TimesheetDay.objects.filter(date__range=[start_date, end_date])
-            workingdays = WorkingDay.objects.filter(date__range=[start_date, end_date])
-            if start_date <= end_date:
-                if ("Non Working Day" in request.POST.get("timesheet-day-input", "")) or (
-                    "Working Day" in request.POST.get("timesheet-day-input", "")
-                ):
-                    for timesheetday in timesheetdays:
-                        workingday = workingdays.filter(date=timesheetday.date).first()
-                        if workingday is None:
-                            continue
-                        if "Non Working Day" in request.POST.get("timesheet-day-input", ""):
-                            timesheetday.day_type = "NWD"
-                            workingday.set_zero_hours()
-                        else:
-                            timesheetday.day_type = "WOD"
-                            workingday.office_working_hours = 8
-                        workingday.save()
-                        timesheetday.save()
-                        # print(workingday.date)
-                    submitted = 1
-                elif (
-                    ("Working Hours" in request.POST.get("working-day-input", ""))
-                    or ("Vacation Hours" in request.POST.get("working-day-input", ""))
-                    or ("PAR Hours" in request.POST.get("working-day-input", ""))
-                    or ("CIGO Hours" in request.POST.get("working-day-input", ""))
-                    or ("Mild Illness Hours" in request.POST.get("working-day-input", ""))
-                    or ("Sick Leave Hours" in request.POST.get("working-day-input", ""))
-                    or ("Generic Permit Hours" in request.POST.get("working-day-input", ""))
-                    or ("Smartworking Hours" in request.POST.get("working-day-input", ""))
-                    or ("Reduction of Working Hours" in request.POST.get("working-day-input", ""))
-                ):
-                    for workingday in workingdays:
-                        timesheetday = timesheetdays.filter(date=workingday.date).first()
-                        if timesheetday is None:
-                            continue
-                        if timesheetday.day_type == "WOD":
-                            workingday.set_zero_hours()
-                            if "Working Hours" in request.POST.get("working-day-input", ""):
-                                workingday.office_working_hours = 8
-                            elif "Vacation Hours" in request.POST.get("working-day-input", ""):
-                                workingday.vacation_hours = 8
-                            elif "PAR Hours" in request.POST.get("working-day-input", ""):
-                                workingday.par_hours = 8
-                            elif "CIGO Hours" in request.POST.get("working-day-input", ""):
-                                workingday.cigo_hours = 8
-                            elif "Mild Illness Hours" in request.POST.get("working-day-input", ""):
-                                workingday.mild_illness_hours = 8
-                            elif "Sick Leave Hours" in request.POST.get("working-day-input", ""):
-                                workingday.sick_leave_hours = 8
-                            elif "Generic Permit Hours" in request.POST.get(
-                                "working-day-input", ""
-                            ):
-                                workingday.generic_permit_hours = 8
-                            elif "Smartworking Hours" in request.POST.get("working-day-input", ""):
-                                workingday.smartworking_hours = 8
-                            else:  #'Reduction of Working Hours' in request.POST.get('working-day-input', ''):
-                                workingday.reduction_working_hours = 8
-                            workingday.save()
-                            # print(workingday.date)
-                    submitted = 1
-            else:
-                submitted = 2
-    # if paycheck_id:
-    #     paycheck = get_object_or_404(Paycheck, pk = paycheck_id)
-    # else:
-    #     paycheck = Paycheck()
+        if "start-date-input" in request.POST:  # second step
+            context["submitted"] = _apply_massive_edit(request.POST)
+        else:  # first step
+            kind_of_day = request.POST.get("type-input-filter", "")
+            context["type_day"] = KINDS_OF_DAY.get(kind_of_day, CHOOSE_KIND_OF_DAY)
 
-    # form = PaycheckForm(request.POST or None, instance = paycheck)
-    # if request.POST and form.is_valid():
-    #     form.save()
-    #     return HttpResponseRedirect('/')
-
-    return render(
-        request,
-        "timesheet/massive_edit.html",
-        {
-            "type_day": type_day,
-            "submitted": submitted,
-            "init_start_date_input": init_start_date_input,
-            "init_end_date_input": init_end_date_input,
-        },
-    )
+    return render(request, "timesheet/massive_edit.html", context)
