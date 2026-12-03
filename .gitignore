@@ -1,28 +1,31 @@
-# Ignore the python compiled files
+# Files, directories or patterns that should be excluded from Git tracking
 
+# Temp stuff
+temp/
+
+# Local settings
+.env
+
+# Python compiled files
 *.pyc
 
-# Ignore the venv directories and configuration
-
-bin
-include
-lib
-lib64
-share
-pyvenv.cfg
-
-# Ignore the pdf files
-
-*.pdf
-
-
-# uv / tooling
+# Virtual enviroment
 .venv/
-.pytest_cache/
-.ruff_cache/
-.coverage
-COVERAGE.md
 
-# Pytest-django test database copies
-**/test_db.sqlite3
-**/test_*.sqlite3
+# Pytest cache
+.pytest_cache/
+
+# Ruff cache
+.ruff_cache/
+
+# Django database (see data/DATA.md)
+data/*.sqlite3
+
+# Django static
+staticfiles/
+
+# Django media
+media/
+
+# pytest-cov stuff
+.coverage

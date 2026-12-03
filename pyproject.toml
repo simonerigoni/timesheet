@@ -11,6 +11,7 @@ dependencies = [
     "Django>=6.1.3",
     "holidays>=0.108",
     "python-dateutil>=2.9.0.post0,<3",
+    "python-dotenv>=1.2.4",
     "pytz>=2026.6",
 ]
 
@@ -30,7 +31,7 @@ dev = [
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["timesheet_project/*/migrations"]
+extend-exclude = ["*/migrations"]
 
 [tool.ruff.lint]
 # pycodestyle/pyflakes defaults plus import sorting (I), pyupgrade (UP), and flake8-bugbear (B)
@@ -39,19 +40,17 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
 [tool.pyright]
 # Type-check the Django app with django-types. Keep migrations out; do not
 # exclude the project package itself.
-include = ["timesheet_project"]
+include = ["hello_world_app", "home_app", "manage.py", "tests", "timesheet_app", "timesheet_project"]
 exclude = [".venv", "**/migrations"]
-extraPaths = ["timesheet_project"]
 venvPath = "."
 venv = ".venv"
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "timesheet_project.settings"
-pythonpath = ["timesheet_project"]
-testpaths = ["tests", "timesheet_project"]
+testpaths = ["hello_world_app", "home_app", "timesheet_app", "tests"]
 python_files = ["tests.py", "test_*.py"]
+addopts = "--ds=timesheet_project.settings"
 
 
 [tool.coverage.run]
-source = ["timesheet_project"]
+source = ["hello_world_app", "home_app", "timesheet_app", "timesheet_project"]
 omit = ["*/migrations/*", "*/tests.py", "*/test_*.py"]

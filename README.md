@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/simonerigoni/timesheet/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/simonerigoni/timesheet/actions/workflows/ci.yml?query=branch%3Amaster) [![License](https://img.shields.io/github/license/simonerigoni/timesheet)](LICENSE.md) [![Python](https://img.shields.io/badge/python-3.15-blue)](pyproject.toml) [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv) [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit) [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen?logo=renovatebot)](https://renovatebot.com)
 
-**Big refactor needed. Code is pretty messy. I'll do it as soon as I have some free time.**
-
 ## Introduction
 
 Timesheet management Django application. The idea is to a have a single app to manage the working hours, plan vacations and keep track of the paychecks. The motivation for this project came from the fact that I just wanted to get rid of a bunch of Excel spreadsheets I was using to do this tasks
@@ -42,23 +40,55 @@ Also the working days/non working days are based on Italian legislation:
 * Christmas Day (Natale di Gesù) - 25/12/2020
 * St. Stephen’s Day (Santo Stefano) - 26/12/2020
 
-Some dummy data is present in the database `db.sqlite3` that can be used as reference
+Demo data to try the application can be created with `manage.py seed_demo_data`. Have a look at the `data` folder and its [DATA.md](data/DATA.md) file.
 
 ## Software and Libraries
 
 This project uses Python 3.15 and the following libraries:
 * [Django](https://www.djangoproject.com/)
 * [holidays](https://pypi.org/project/holidays/)
-
-Set up the project with `uv sync` from the project folder. Then run checks with `uv run pre-commit run --all-files` or `uv run pytest`.
+* [python-dotenv](https://pypi.org/project/python-dotenv/)
 
 The calendar views are based on this awesome [post](https://www.huiwenteo.com/normal/2018/07/24/django-calendar.html) from [www.huiwenteo.com](https://www.huiwenteo.com)
 
 The dropdown is from this [post](https://web.archive.org/web/20190717091931/https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://web.archive.org/web/20240806083243/https://bootstrapious.com/)
 
+## Local configuration
+
+To set up a local environment and install all dependencies, run `uv sync` from the project folder.
+
+Copy `.env.example` to `.env` and adjust the values if you need to:
+
+```bash
+cp .env.example .env
+```
+
+Settings are read in `timesheet_project/config.py`. A project-root `.env` is required unless `ENV` is already set in the process environment (CI sets `ENV=github`). When `.env` is loaded, values already set in the process environment still take precedence. `DJANGO_SECRET_KEY` is always required: local development uses the dummy in `.env.example`, and CI passes a test-only dummy. There is no in-code fallback key.
+
+For anything other than local use, set:
+
+- `ENV` — environment name (default: `local`; does not change `DEBUG`)
+- `DJANGO_DEBUG` — `true` or `false` (default: `true`)
+- `DJANGO_SECRET_KEY` — required (see `.env.example` for a local dummy)
+- `DJANGO_ALLOWED_HOSTS` — comma-separated hostnames (default: empty; fine for local `DEBUG`)
+
+Then run the checks with:
+
+```bash
+uv run pre-commit run --all-files
+uv run pytest
+```
+
 ## Running the code
 
-To run the application `uv run python manage.py runserver` from the `timesheet_project` folder (or `uv run python timesheet_project/manage.py runserver` from the project root). The default url to connect to it is http://127.0.0.1:8000/
+Create the database and fill it with demo data (see [DATA.md](data/DATA.md)):
+
+```bash
+uv run python manage.py migrate
+uv run python manage.py seed_demo_data
+```
+
+Then run the application with `uv run python manage.py runserver`. The default url to connect to it is http://127.0.0.1:8000/
 
 ## Results
 
