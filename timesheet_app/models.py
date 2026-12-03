@@ -106,6 +106,13 @@ class WorkingDay(models.Model):
         self.smartworking_hours = 0
         self.reduction_working_hours = 0
 
+    def reset_for_day_type(self, day_type):
+        """Office hours for a working day, no hours at all for a non working day."""
+        if day_type == "WOD":
+            self.office_working_hours = 8
+        else:
+            self.set_zero_hours()
+
     def get_sum_hours(self):
         return (
             self.office_working_hours

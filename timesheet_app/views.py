@@ -1,19 +1,27 @@
 import calendar
 import json
 from datetime import date, datetime, timedelta
+from urllib.parse import urlencode
 
-import holidays
-from django.http import HttpResponseRedirect
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views import generic
 
 from .forms import PaycheckForm, TimesheetDayForm, WorkingDayForm
 from .models import Paycheck, TimesheetDay, WorkingDay
+from .reports import get_day_data, get_hour_data, get_paycheck_data, get_years
 from .utils import MonthCalendar, YearCalendar
+from .years import create_year, delete_year
+
+
+def _url(name, **query):
+    """The url of a view with a query string, for example /month/?month=2020-1."""
+    return f"{reverse(name)}?{urlencode(query)}"
 
 
 def get_date(req):
+    """First day of the month or year in a "2020-4" or "2020" request value, today if empty."""
     if req:
         if "-" in req:
             year, month = (int(x) for x in req.split("-"))
@@ -25,371 +33,85 @@ def get_date(req):
         return date.today()
 
 
+def _month_query(d):
+    """The query string that opens the month page of the date, for example month=2020-4."""
+    return urlencode({"month": f"{d.year}-{d.month}"})
+
+
 def prev_month(d):
-    first = d.replace(day=1)
-    prev_month = first - timedelta(days=1)
-    month = "month=" + str(prev_month.year) + "-" + str(prev_month.month)
-    return month
+    last_day_of_previous_month = d.replace(day=1) - timedelta(days=1)
+    return _month_query(last_day_of_previous_month)
 
 
 def next_month(d):
-    days_in_month = calendar.monthrange(d.year, d.month)[1]
-    last = d.replace(day=days_in_month)
-    next_month = last + timedelta(days=1)
-    month = "month=" + str(next_month.year) + "-" + str(next_month.month)
-    return month
+    last_day = d.replace(day=calendar.monthrange(d.year, d.month)[1])
+    return _month_query(last_day + timedelta(days=1))
 
 
 def prev_year(d):
-    return "year=" + str(d.year - 1)
+    return urlencode({"year": d.year - 1})
 
 
 def next_year(d):
-    return "year=" + str(d.year + 1)
+    return urlencode({"year": d.year + 1})
 
 
-def get_years_from_timesheetdays():
-    timesheetdays = TimesheetDay.objects.all()
-    years = []
-    for timesheetday in timesheetdays:
-        years.append(timesheetday.get_year())
-    return list(set(years))
+def _parse_year(text):
+    """The year typed in the add/delete box, 0 when it is empty or not a valid year."""
+    if text.isdecimal() and int(text) <= date.max.year:
+        return int(text)
+    return 0
 
 
-def get_day_data(filter_year):
-    day_data = dict()
-    timesheetdays = TimesheetDay.objects.filter(date__year__in=filter_year)
-    count_working_day = 0
-    count_non_working_day = 0
-
-    for timesheetday in timesheetdays:
-        if timesheetday.is_working_day():
-            count_working_day += 1
-        else:
-            count_non_working_day += 1
-
-    day_data["Working Day"] = (count_working_day, count_working_day * 8)
-    day_data["Non Working Day"] = (count_non_working_day, count_non_working_day * 8)
-    day_data["Total"] = (
-        count_working_day + count_non_working_day,
-        (count_working_day + count_non_working_day) * 8,
-    )
-    return day_data
+def _default_filter_year(years):
+    """The report starts on the current year, or on the oldest one if there is no current year."""
+    if not years:
+        return []
+    this_year = datetime.now().year
+    return [this_year] if this_year in years else [years[0]]
 
 
-def get_hour_data(filter_year):
-    hour_data = dict()
-    workingdays = WorkingDay.objects.filter(date__year__in=filter_year)
-    count_office_working_hours = 0
-    count_extra_time_working_hours = 0
-    count_vacation_hours = 0
-    count_par_hours = 0
-    count_cigo_hours = 0
-    count_mild_illness_hours = 0
-    count_sick_leave_hours = 0
-    count_generic_permit_hours = 0
-    count_smartworking_hours = 0
-    count_reduction_working_hours = 0
-
-    for workingday in workingdays:
-        count_office_working_hours += workingday.office_working_hours
-        count_extra_time_working_hours += workingday.extra_time_working_hours
-        count_vacation_hours += workingday.vacation_hours
-        count_par_hours += workingday.par_hours
-        count_cigo_hours += workingday.cigo_hours
-        count_mild_illness_hours += workingday.mild_illness_hours
-        count_sick_leave_hours += workingday.sick_leave_hours
-        count_generic_permit_hours += workingday.generic_permit_hours
-        count_smartworking_hours += workingday.smartworking_hours
-        count_reduction_working_hours += workingday.reduction_working_hours
-
-    hour_data["Office Working Hours"] = count_office_working_hours
-    hour_data["Extra Time Working Hours"] = count_extra_time_working_hours
-    hour_data["Vacation hours"] = count_vacation_hours
-    hour_data["PAR Hours"] = count_par_hours
-    hour_data["CIGO Hours"] = count_cigo_hours
-    hour_data["Mild Illness Hours"] = count_mild_illness_hours
-    hour_data["Sick Leave Hours"] = count_sick_leave_hours
-    hour_data["Generic Permit Hours"] = count_generic_permit_hours
-    hour_data["Smartworking Hours"] = count_smartworking_hours
-    hour_data["Reduction of Working Hours"] = count_reduction_working_hours
-    hour_data["Total"] = (
-        count_office_working_hours
-        + count_extra_time_working_hours
-        + count_vacation_hours
-        + count_par_hours
-        + count_cigo_hours
-        + count_mild_illness_hours
-        + count_sick_leave_hours
-        + count_generic_permit_hours
-        + count_smartworking_hours
-        + count_reduction_working_hours
-    )
-    return hour_data
-
-
-def get_paycheck_data(filter_year):
-    paycheck_data = dict()
-    sum_gross_salary = 0
-    sum_net_salary = 0
-    sum_difference_gross_net_salary = 0
-    count = 0
-
-    for month in range(1, 13):
-        paychecks = Paycheck.objects.filter(date__year__in=filter_year, date__month=month)
-        for paycheck in paychecks:
-            paycheck_data[paycheck.id] = (
-                0,
-                month,
-                paycheck.gross_salary,
-                paycheck.net_salary,
-                paycheck.difference_gross_net_salary,
-            )
-
-    # print(paycheck_data)
-
-    if len(filter_year) > 1:
-        agg_paycheck_data = dict()
-        # print(paycheck_data.keys())
-        for k in paycheck_data.keys():
-            _, month, gross, net, diff = paycheck_data[k]
-            if month not in agg_paycheck_data.keys():
-                agg_paycheck_data[month] = (gross, net, diff)
-            else:
-                current = agg_paycheck_data[month]
-                agg_paycheck_data[month] = (current[0] + gross, current[1] + net, current[2] + diff)
-        # print(agg_paycheck_data)
-
-        temp_paycheck_data = dict()
-        for k in agg_paycheck_data.keys():
-            gross, net, diff = agg_paycheck_data[k]
-            temp_paycheck_data[k] = (2, k, round(gross, 2), round(net, 2), round(diff, 2))
-        paycheck_data = temp_paycheck_data
-
-    for k in paycheck_data.keys():
-        _, month, gross, net, diff = paycheck_data[k]
-        if (gross + net + diff) == 0:
-            pass
-        else:
-            sum_gross_salary += gross
-            sum_net_salary += net
-            sum_difference_gross_net_salary += diff
-            count += 1
-    paycheck_data["Total"] = (
-        1,
-        0,
-        round(sum_gross_salary, 2),
-        round(sum_net_salary, 2),
-        round(sum_difference_gross_net_salary, 2),
-    )
-    if count == 0:
-        paycheck_data["Average"] = (1, 0, 0, 0, 0)
-    else:
-        paycheck_data["Average"] = (
-            1,
-            0,
-            round(sum_gross_salary / count, 2),
-            round(sum_net_salary / count, 2),
-            round(sum_difference_gross_net_salary / count, 2),
-        )
-
-    # print(paycheck_data)
-
-    return paycheck_data
-
-
-# Create your views here.
+def _chart_context(hour_data, paycheck_data):
+    """Values for the two charts, as json. The Total and Average rows are not charted."""
+    charted_hours = {label: hours for label, hours in hour_data.items() if label != "Total"}
+    paychecks = [row for key, row in paycheck_data.items() if key not in ("Total", "Average")]
+    return {
+        "hour_data_labels": json.dumps(list(charted_hours)),
+        "hour_data_data": json.dumps(list(charted_hours.values())),
+        "paycheck_data_labels": json.dumps([row[1] for row in paychecks]),  # the month
+        "paycheck_data_data": json.dumps([row[3] for row in paychecks]),  # the net salary
+    }
 
 
 def timesheet(request):
-    years = get_years_from_timesheetdays()
-
-    if len(years) > 0:
-        if datetime.now().year in years:
-            filter_year = [(datetime.now().year)]
-        else:
-            filter_year = [(years[0])]
-    else:
-        filter_year = []
+    """Home page: the years, add/delete a year and the report of the selected years."""
+    years = get_years()
+    filter_year = _default_filter_year(years)
 
     if request.method == "POST":
         if "year-button-filter" in request.POST:
-            # print(request.POST.getlist('year-input-filter'))
             filter_year = [int(y) for y in request.POST.getlist("year-input-filter")]
         else:
-            input_year = request.POST.get("year-input-add-delete", 0)
-            if input_year == "":
-                input_year = 0
-            else:
-                input_year = int(input_year)
-            if input_year == 0:
-                pass
-            else:
-                if "year-button-delete" in request.POST:
-                    timesheetdays = TimesheetDay.objects.filter(date__year=input_year)
-                    for timesheetday in timesheetdays:
-                        if timesheetday.get_year() == input_year:
-                            timesheetday.delete()
-                    workingdays = WorkingDay.objects.filter(date__year=input_year)
-                    for workingday in workingdays:
-                        if workingday.get_year() == input_year:
-                            workingday.delete()
-                    paychecks = Paycheck.objects.filter(date__year=input_year)
-                    for paycheck in paychecks:
-                        paycheck.delete()
-                elif "year-button-add" in request.POST:
-                    if input_year not in years:
-                        cal = MonthCalendar(input_year)
-                        vacanze = holidays.Italy(years=input_year).items()
-                        vacanze = [data[0] for data in vacanze]
-                        vacanze.append(date(input_year, 12, 7))  # Sant'Ambrogio Patrono di Milano
-
-                        for quarter in cal.yeardatescalendar(input_year):
-                            for month in quarter:
-                                for week in month:
-                                    for day in week:
-                                        if day.year == input_year:
-                                            timesheetdays = TimesheetDay.objects.all()
-                                            dates = []
-                                            workingday = None
-                                            for timesheetday in timesheetdays:
-                                                dates.append(timesheetday.date)
-                                            dates = list(set(dates))
-                                            if day in dates:
-                                                pass
-                                            else:
-                                                if day in vacanze:
-                                                    timesheetday = TimesheetDay(
-                                                        day_type="NWD", date=day
-                                                    )
-                                                    workingday = WorkingDay(
-                                                        date=day,
-                                                        office_working_hours=0,
-                                                        extra_time_working_hours=0,
-                                                        vacation_hours=0,
-                                                        par_hours=0,
-                                                        cigo_hours=0,
-                                                        mild_illness_hours=0,
-                                                        sick_leave_hours=0,
-                                                        generic_permit_hours=0,
-                                                        smartworking_hours=0,
-                                                        reduction_working_hours=0,
-                                                    )
-                                                else:
-                                                    if (
-                                                        calendar.weekday(
-                                                            day.year, day.month, day.day
-                                                        )
-                                                        == 5
-                                                        or calendar.weekday(
-                                                            day.year, day.month, day.day
-                                                        )
-                                                        == 6
-                                                    ):  # Saturdday or Sunday
-                                                        timesheetday = TimesheetDay(
-                                                            day_type="NWD", date=day
-                                                        )
-                                                        workingday = WorkingDay(
-                                                            date=day,
-                                                            office_working_hours=0,
-                                                            extra_time_working_hours=0,
-                                                            vacation_hours=0,
-                                                            par_hours=0,
-                                                            cigo_hours=0,
-                                                            mild_illness_hours=0,
-                                                            sick_leave_hours=0,
-                                                            generic_permit_hours=0,
-                                                            smartworking_hours=0,
-                                                            reduction_working_hours=0,
-                                                        )
-                                                    else:
-                                                        timesheetday = TimesheetDay(
-                                                            day_type="WOD", date=day
-                                                        )
-                                                        workingday = WorkingDay(
-                                                            date=day,
-                                                            office_working_hours=8,
-                                                            extra_time_working_hours=0,
-                                                            vacation_hours=0,
-                                                            par_hours=0,
-                                                            cigo_hours=0,
-                                                            mild_illness_hours=0,
-                                                            sick_leave_hours=0,
-                                                            generic_permit_hours=0,
-                                                            smartworking_hours=0,
-                                                            reduction_working_hours=0,
-                                                        )
-
-                                                if timesheetday is None:
-                                                    pass
-                                                else:
-                                                    timesheetday.save()
-                                                if workingday is None:
-                                                    pass
-                                                else:
-                                                    workingday.save()
-
-                        for month in range(1, 13):
-                            paycheck = Paycheck(date=datetime(input_year, month, 27))
-                            paycheck.save()
-
-    years = get_years_from_timesheetdays()
-
-    day_data = get_day_data(filter_year)
+            year = _parse_year(request.POST.get("year-input-add-delete", ""))
+            if year and "year-button-delete" in request.POST:
+                delete_year(year)
+            elif year and "year-button-add" in request.POST and year not in years:
+                create_year(year)
 
     hour_data = get_hour_data(filter_year)
-
     paycheck_data = get_paycheck_data(filter_year)
-
-    hour_data_labels = list(hour_data.keys())[:-1]  # remove last element wich is the Total
-    hour_data_data = [hour_data[k] for k in hour_data.keys()][
-        :-1
-    ]  # remove last element wich is the Total
-
-    paycheck_data_labels = []
-    paycheck_data_data = []
-
-    for k in paycheck_data.keys():
-        _, month, gross, net, diff = paycheck_data[k]
-        paycheck_data_labels.append(month)
-        paycheck_data_data.append(net)
-
-    paycheck_data_labels = paycheck_data_labels[:-2]
-    paycheck_data_data = paycheck_data_data[:-2]
-
-    # massive updats
-    # pippos = TimesheetDay.objects.filter(date__year = 2017)
-    # for pippo in pippos:
-    #     if pippo.date < date(2017, 10, 2):
-    #         pippo.day_type = 'NWD'
-    #         pippo.save()
-    #         paperino = WorkingDay.objects.filter(date = pippo.date)
-    #         if len(paperino) > 0:
-    #             paperino = paperino[0]
-
-    #         paperino.set_zero_hours()
-    #         paperino.save()
-    #
-
     return render(
         request,
         template_name="timesheet/timesheet.html",
         context={
             "filter_year": filter_year,
-            "years": years,
-            "day_data": day_data,
+            "years": get_years(),
+            "day_data": get_day_data(filter_year),
             "hour_data": hour_data,
             "paycheck_data": paycheck_data,
-            "hour_data_labels": json.dumps(hour_data_labels),
-            "hour_data_data": json.dumps(hour_data_data),
-            "paycheck_data_labels": json.dumps(paycheck_data_labels),
-            "paycheck_data_data": json.dumps(paycheck_data_data),
+            **_chart_context(hour_data, paycheck_data),
         },
     )
-
-
-def year(request):
-    return render(request, "timesheet/year.html", {})
 
 
 class MonthView(generic.ListView):
@@ -424,62 +146,43 @@ class YearView(generic.ListView):
 
 
 def timesheetday(request, timesheetday_id):
-    timesheetday_prev_day_type = None
-    if timesheetday_id:
-        timesheetday = get_object_or_404(TimesheetDay, pk=timesheetday_id)
-        timesheetday_prev_day_type = timesheetday.day_type
-    else:
-        timesheetday = TimesheetDay()
+    """Edit the type of a day. Changing it also resets the hours of that day."""
+    day = get_object_or_404(TimesheetDay, pk=timesheetday_id)
+    previous_day_type = day.day_type
 
-    form = TimesheetDayForm(request.POST or None, instance=timesheetday)
+    form = TimesheetDayForm(request.POST or None, instance=day)
     if request.POST and form.is_valid():
-        form.save()
-        timesheetday = get_object_or_404(TimesheetDay, pk=timesheetday_id)
-        if timesheetday.day_type == timesheetday_prev_day_type:
-            pass
-        else:
-            workingday = WorkingDay.objects.filter(date=timesheetday.date).first()
-            if workingday is not None:
-                if timesheetday.day_type == "WOD":
-                    workingday.office_working_hours = 8
-                else:
-                    workingday.set_zero_hours()
-                # print(workingday)
-                workingday.save()
-
-        return HttpResponseRedirect("/year/?year=" + str(timesheetday.get_year()))
+        day = form.save()
+        if day.day_type != previous_day_type:
+            working_day = WorkingDay.objects.filter(date=day.date).first()
+            if working_day is not None:
+                working_day.reset_for_day_type(day.day_type)
+                working_day.save()
+        return redirect(_url("year", year=day.get_year()))
 
     return render(request, "timesheet/form.html", {"form": form})
 
 
 def workingday(request, workingday_id):
-    if workingday_id:
-        workingday = get_object_or_404(WorkingDay, pk=workingday_id)
-    else:
-        workingday = WorkingDay()
+    """Edit the hours of a day, then go back to its month."""
+    day = get_object_or_404(WorkingDay, pk=workingday_id)
 
-    form = WorkingDayForm(request.POST or None, instance=workingday)
+    form = WorkingDayForm(request.POST or None, instance=day)
     if request.POST and form.is_valid():
-        form.save()
-        return HttpResponseRedirect(
-            "/month/?month=" + str(workingday.get_year()) + "-" + str(workingday.get_month())
-        )
+        day = form.save()
+        return redirect(_url("month", month=f"{day.get_year()}-{day.get_month()}"))
 
     return render(request, "timesheet/form.html", {"form": form})
 
 
 def paycheck(request, paycheck_id):
-    if paycheck_id:
-        paycheck = get_object_or_404(Paycheck, pk=paycheck_id)
-    else:
-        paycheck = Paycheck()
+    """Edit a paycheck (and attach its payslip), then go back home."""
+    paycheck = get_object_or_404(Paycheck, pk=paycheck_id)
 
-    # print(request.FILES)
     form = PaycheckForm(request.POST or None, request.FILES or None, instance=paycheck)
     if request.POST and form.is_valid():
         form.save()
-        # print(form)
-        return HttpResponseRedirect("/")
+        return redirect("home")
 
     return render(request, "timesheet/form.html", {"form": form})
 

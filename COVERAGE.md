@@ -1,0 +1,26 @@
+| Name                                                  |    Stmts |     Miss |   Cover |
+|------------------------------------------------------ | -------: | -------: | ------: |
+| timesheet\_project/hello\_world/\_\_init\_\_.py       |        0 |        0 |    100% |
+| timesheet\_project/hello\_world/admin.py              |        0 |        0 |    100% |
+| timesheet\_project/hello\_world/apps.py               |        3 |        0 |    100% |
+| timesheet\_project/hello\_world/models.py             |        0 |        0 |    100% |
+| timesheet\_project/hello\_world/views.py              |        3 |        0 |    100% |
+| timesheet\_project/home/\_\_init\_\_.py               |        0 |        0 |    100% |
+| timesheet\_project/home/admin.py                      |        0 |        0 |    100% |
+| timesheet\_project/home/apps.py                       |        3 |        0 |    100% |
+| timesheet\_project/home/models.py                     |        0 |        0 |    100% |
+| timesheet\_project/home/views.py                      |        5 |        0 |    100% |
+| timesheet\_project/manage.py                          |       11 |       11 |      0% |
+| timesheet\_project/timesheet/\_\_init\_\_.py          |        0 |        0 |    100% |
+| timesheet\_project/timesheet/admin.py                 |        0 |        0 |    100% |
+| timesheet\_project/timesheet/apps.py                  |        3 |        0 |    100% |
+| timesheet\_project/timesheet/forms.py                 |       42 |       20 |     52% |
+| timesheet\_project/timesheet/models.py                |       96 |        3 |     97% |
+| timesheet\_project/timesheet/utils.py                 |       74 |        2 |     97% |
+| timesheet\_project/timesheet/views.py                 |      326 |      186 |     43% |
+| timesheet\_project/timesheet\_project/\_\_init\_\_.py |        0 |        0 |    100% |
+| timesheet\_project/timesheet\_project/asgi.py         |        4 |        4 |      0% |
+| timesheet\_project/timesheet\_project/settings.py     |       21 |        0 |    100% |
+| timesheet\_project/timesheet\_project/urls.py         |        8 |        0 |    100% |
+| timesheet\_project/timesheet\_project/wsgi.py         |        4 |        4 |      0% |
+| **TOTAL**                                             |  **603** |  **230** | **62%** |
