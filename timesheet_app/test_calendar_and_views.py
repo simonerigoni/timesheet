@@ -55,3 +55,31 @@ def test_month_and_year_views_render(client: Client):
 def test_home_view_renders():
     response = Client().get("/")
     assert response.status_code == 200
+
+
+@pytest.mark.django_db
+def test_month_calendar_renders_when_there_are_no_days():
+    html = MonthCalendar(2099, 1).format_month()
+    assert html.strip().endswith("</table>")
+    assert "January 2099" in html
+    assert "1" in html
+
+
+@pytest.mark.django_db
+def test_year_calendar_renders_when_there_are_no_days():
+    html = YearCalendar(2099).format_year()
+    assert html.strip().endswith("</table>")
+    assert "2099" in html
+    assert "/month/?month=2099-1" in html
+
+
+@pytest.mark.django_db
+def test_month_and_year_views_render_when_there_are_no_days(client: Client):
+    month_response = client.get("/month/?month=2099-1")
+    assert month_response.status_code == 200
+    assert b"</table>" in month_response.content
+    assert b"January 2099" in month_response.content
+    year_response = client.get("/year/?year=2099")
+    assert year_response.status_code == 200
+    assert b"</table>" in year_response.content
+    assert b"2099" in year_response.content

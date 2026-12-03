@@ -171,11 +171,7 @@ def test_report_paycheck_numbers_add_up_months_of_several_years(client: Client):
 # --- month / year pages -------------------------------------------------------------------
 
 
-# The calendar pages need a day for every date of the page (they fail on a month without data).
-
-
 def test_month_view_navigation_links(client: Client):
-    _add_year(client, 2020)
     context = client.get("/month/?month=2020-1").context
     assert (context["prev_month"], context["next_month"]) == ("month=2019-12", "month=2020-2")
     assert context["year"] == 2020
@@ -184,7 +180,6 @@ def test_month_view_navigation_links(client: Client):
 
 
 def test_year_view_navigation_links(client: Client):
-    _add_year(client, 2020)
     context = client.get("/year/?year=2020").context
     assert (context["prev_year"], context["next_year"]) == ("year=2019", "year=2021")
 

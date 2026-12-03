@@ -24,23 +24,20 @@ class MonthCalendar(HTMLCalendar):
         super().__init__()
 
     def format_day(self, day, timesheetdays, workingdays):
-        timesheetday = timesheetdays.filter(date__day=day)
-        workingday = workingdays.filter(date__day=day)
-
-        if len(timesheetday) > 0:
-            timesheetday = timesheetday[0]
-
-        if len(workingday) > 0:
-            workingday = workingday[0]
-
-        if day != 0:
-            if timesheetday.is_working_day():
-                colore = self.colors[workingday.get_max_hours_type()[1]]
-            else:
-                colore = self.colors["NWD"]
-            return f'<td style="background-color:{colore}"><span class="date">{day}</span><ul><h2>{workingday.get_html_url()}</h2></ul></td>'
-        else:
+        if day == 0:
             return "<td></td>"
+
+        timesheetday = timesheetdays.filter(date__day=day).first()
+        workingday = workingdays.filter(date__day=day).first()
+        # A month with no data still shows the calendar grid, with an empty cell for each day.
+        if timesheetday is None or workingday is None:
+            return f'<td><span class="date">{day}</span></td>'
+
+        if timesheetday.is_working_day():
+            colore = self.colors[workingday.get_max_hours_type()[1]]
+        else:
+            colore = self.colors["NWD"]
+        return f'<td style="background-color:{colore}"><span class="date">{day}</span><ul><h2>{workingday.get_html_url()}</h2></ul></td>'
 
     def format_week(self, the_week, timesheetdays, workingdays):
         week = ""
@@ -80,17 +77,13 @@ class YearCalendar(HTMLCalendar):
         super().__init__()
 
     def format_day(self, day, timesheetdays, workingdays):
-        timesheetday = timesheetdays.filter(date__day=day)
-        workingday = workingdays.filter(date__day=day)
-
-        if len(timesheetday) > 0:
-            timesheetday = timesheetday[0]
-
-        if len(workingday) > 0:
-            workingday = workingday[0]
+        timesheetday = timesheetdays.filter(date__day=day).first()
+        workingday = workingdays.filter(date__day=day).first()
+        # A year with no data still shows the grid, with an empty cell for each day.
+        if timesheetday is None or workingday is None:
+            return '<td><span class="date"></span></td>'
 
         if timesheetday.is_working_day():
-            # colore = self.colors['WOD']
             colore = self.colors[workingday.get_max_hours_type()[1]]
         else:
             colore = self.colors["NWD"]

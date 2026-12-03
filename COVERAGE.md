@@ -18,9 +18,9 @@
 | timesheet\_app/management/\_\_init\_\_.py              |        0 |        0 |    100% |
 | timesheet\_app/management/commands/\_\_init\_\_.py     |        0 |        0 |    100% |
 | timesheet\_app/management/commands/seed\_demo\_data.py |       42 |        0 |    100% |
-| timesheet\_app/models.py                               |      100 |        2 |     98% |
+| timesheet\_app/models.py                               |      100 |        3 |     97% |
 | timesheet\_app/reports.py                              |       35 |        0 |    100% |
-| timesheet\_app/utils.py                                |       74 |        0 |    100% |
+| timesheet\_app/utils.py                                |       70 |        2 |     97% |
 | timesheet\_app/views.py                                |      143 |        1 |     99% |
 | timesheet\_app/years.py                                |       31 |        0 |    100% |
 | timesheet\_project/\_\_init\_\_.py                     |        0 |        0 |    100% |
@@ -29,4 +29,4 @@
 | timesheet\_project/settings.py                         |       29 |        6 |     79% |
 | timesheet\_project/urls.py                             |        7 |        0 |    100% |
 | timesheet\_project/wsgi.py                             |        6 |        6 |      0% |
-| **TOTAL**                                              |  **605** |   **30** | **95%** |
+| **TOTAL**                                              |  **601** |   **33** | **95%** |
