@@ -97,7 +97,9 @@ def test_load_local_settings_does_not_override_existing_vars(tmp_path, monkeypat
 
 def test_load_local_settings_missing_file_raises(tmp_path, monkeypatch):
     _patch_config_file(monkeypatch, tmp_path)
-    with pytest.raises(Exception, match=r"Error: \.env was not found in the project folder"):
+    with pytest.raises(
+        ImproperlyConfigured, match=r"Error: \.env was not found in the project folder"
+    ):
         config._load_local_settings()
 
 
