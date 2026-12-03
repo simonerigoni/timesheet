@@ -114,8 +114,6 @@ When selecting an Year we can see a detailed view of the year in which we can ch
 
 When selecting a Month we have a detailed calendar view in which we can change the composition of the Working Day
 
-Results are better explained in this [blog post](https://medium.com/@simone-rigoni01/just-another-boring-timesheet-django-application-39c59e55a0ee)
-
 ## List of activities
 
 In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activities.
