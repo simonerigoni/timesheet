@@ -4,6 +4,7 @@ import calendar
 import datetime
 
 import holidays
+from django.conf import settings
 from django.db import transaction
 
 from .models import Paycheck, TimesheetDay, WorkingDay
@@ -19,10 +20,14 @@ def _days_of_year(year: int) -> list[datetime.date]:
 
 
 def _holidays_of(year: int) -> set[datetime.date]:
-    """Italian public holidays, plus Sant'Ambrogio (patron of Milan)."""
-    holiday_dates = set(holidays.Italy(years=year))
-    holiday_dates.add(datetime.date(year, 12, 7))
-    return holiday_dates
+    """Public holidays of TIMESHEET_HOLIDAYS_COUNTRY (and its optional subdivision)."""
+    return set(
+        holidays.country_holidays(
+            settings.TIMESHEET_HOLIDAYS_COUNTRY,
+            subdiv=settings.TIMESHEET_HOLIDAYS_SUBDIVISION,
+            years=year,
+        )
+    )
 
 
 @transaction.atomic
@@ -30,15 +35,18 @@ def create_year(year: int) -> None:
     """Add every day of the year and one empty paycheck per month.
 
     Weekends and holidays are non working days with no hours, all the other days are working days
-    with 8 office hours.
+    with TIMESHEET_DEFAULT_DAILY_HOURS office hours.
     """
     holiday_dates = _holidays_of(year)
+    daily_hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
     timesheet_days = []
     working_days = []
     for day in _days_of_year(year):
         is_working = day.weekday() < 5 and day not in holiday_dates  # Monday is 0, Saturday is 5
         timesheet_days.append(TimesheetDay(date=day, day_type="WOD" if is_working else "NWD"))
-        working_days.append(WorkingDay(date=day, office_working_hours=8 if is_working else 0))
+        working_days.append(
+            WorkingDay(date=day, office_working_hours=daily_hours if is_working else 0)
+        )
     TimesheetDay.objects.bulk_create(timesheet_days)
     WorkingDay.objects.bulk_create(working_days)
     Paycheck.objects.bulk_create(

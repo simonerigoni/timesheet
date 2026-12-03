@@ -2,6 +2,8 @@
 
 from datetime import date
 
+from django.conf import settings
+
 from .models import TimesheetDay, WorkingDay
 
 # Choice shown in the massive edit form -> TimesheetDay.day_type
@@ -41,7 +43,7 @@ def set_day_type(start: date, end: date, day_type: str) -> None:
 
 
 def set_hours_type(start: date, end: date, hours_field: str) -> None:
-    """Put the 8 hours of every working day from start to end (included) in one kind of hours.
+    """Put a full day of hours of every working day from start to end (included) in one kind.
 
     Non working days are left alone.
     """
@@ -54,5 +56,5 @@ def set_hours_type(start: date, end: date, hours_field: str) -> None:
         if working_day.date not in working_dates:
             continue
         working_day.set_zero_hours()
-        setattr(working_day, hours_field, 8)
+        setattr(working_day, hours_field, settings.TIMESHEET_DEFAULT_DAILY_HOURS)
         working_day.save()

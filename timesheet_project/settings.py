@@ -28,6 +28,10 @@ DEBUG = config.DEBUG
 SECRET_KEY = config.SECRET_KEY
 ALLOWED_HOSTS = config.ALLOWED_HOSTS
 ENV = config.ENV
+TIMESHEET_HOLIDAYS_COUNTRY = config.HOLIDAYS_COUNTRY
+TIMESHEET_HOLIDAYS_SUBDIVISION = config.HOLIDAYS_SUBDIVISION
+TIMESHEET_DEFAULT_DAILY_HOURS = config.DEFAULT_DAILY_HOURS
+TIMESHEET_MAX_UPLOAD_MB = config.MAX_UPLOAD_MB
 
 
 # Application definition
@@ -135,4 +139,8 @@ if __name__ == "__main__":
     print(f"{DEBUG = }")
     print(f"{ALLOWED_HOSTS = }")
     print(f"{DATABASES['default']['NAME'] = }")
+    print(f"{TIMESHEET_HOLIDAYS_COUNTRY = }")
+    print(f"{TIMESHEET_HOLIDAYS_SUBDIVISION = }")
+    print(f"{TIMESHEET_DEFAULT_DAILY_HOURS = }")
+    print(f"{TIMESHEET_MAX_UPLOAD_MB = }")
     print(f"SECRET_KEY is set = {bool(SECRET_KEY)}")

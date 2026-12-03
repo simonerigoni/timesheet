@@ -1,6 +1,9 @@
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.conf import settings
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+
+from .validators import MaxUploadSizeValidator, PdfContentValidator
 
 # Create your models here.
 
@@ -58,34 +61,34 @@ class WorkingDay(models.Model):
     ]
     date = models.DateField()  # models.ForeignKey(TimesheetDay, on_delete = models.CASCADE)
     office_working_hours = models.IntegerField(
-        default=8, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=8, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     extra_time_working_hours = models.IntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     vacation_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     par_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     cigo_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     mild_illness_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     sick_leave_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     generic_permit_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     smartworking_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
     reduction_working_hours = models.PositiveIntegerField(
-        default=0, validators=[MinValueValidator(0), MaxValueValidator(8)]
+        default=0, validators=[MinValueValidator(0), MaxValueValidator(24)]
     )
 
     def get_year(self):
@@ -109,7 +112,7 @@ class WorkingDay(models.Model):
     def reset_for_day_type(self, day_type):
         """Office hours for a working day, no hours at all for a non working day."""
         if day_type == "WOD":
-            self.office_working_hours = 8
+            self.office_working_hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
         else:
             self.set_zero_hours()
 
@@ -211,7 +214,16 @@ class Paycheck(models.Model):
     net_salary = models.FloatField(
         default=0.0, validators=[MinValueValidator(0.0), MaxValueValidator(9999.99)]
     )
-    payslip = models.FileField(upload_to="timesheet/paycheck/payslips/", null=True, blank=True)
+    payslip = models.FileField(
+        upload_to="timesheet/paycheck/payslips/",
+        null=True,
+        blank=True,
+        validators=[
+            FileExtensionValidator(["pdf"]),
+            MaxUploadSizeValidator(),
+            PdfContentValidator(),
+        ],
+    )
 
     @property
     def difference_gross_net_salary(self):

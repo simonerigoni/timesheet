@@ -83,3 +83,35 @@ def test_month_and_year_views_render_when_there_are_no_days(client: Client):
     assert year_response.status_code == 200
     assert b"</table>" in year_response.content
     assert b"2099" in year_response.content
+
+
+CDN_LIBRARIES = (
+    "https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css",
+    "https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js",
+    "https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js",
+    "https://cdn.jsdelivr.net/npm/chart.js@2.9.3/dist/Chart.min.js",
+    "https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css",
+    "https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js",
+)
+
+VENDORED_STATIC = (
+    "home/css/bootstrap.min.css",
+    "home/jquery-3.5.1.slim.min.js",
+    "home/popper.min.js",
+    "home/js/bootstrap.bundle.min.js",
+    "timesheet/js/Chart.min.js",
+    "timesheet/js/bootstrap-select.min.js",
+    "timesheet/css/bootstrap-select.min.css",
+)
+
+
+@pytest.mark.django_db
+def test_pages_load_front_end_libraries_from_the_cdn(client: Client):
+    html = client.get("/").content.decode()
+    for url in CDN_LIBRARIES:
+        assert url in html
+        assert 'integrity="sha384-' in html
+    assert html.count('crossorigin="anonymous"') >= len(CDN_LIBRARIES)
+    assert "timesheet/css/styles.css" in html
+    for path in VENDORED_STATIC:
+        assert path not in html

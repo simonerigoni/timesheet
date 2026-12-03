@@ -1,5 +1,6 @@
 from typing import cast
 
+from django.conf import settings
 from django.forms import DateField, DateInput, ModelForm
 
 from .models import Paycheck, TimesheetDay, WorkingDay
@@ -56,11 +57,12 @@ class WorkingDayForm(ModelForm):
         except KeyError:
             pass
         else:
-            if hours_sum != 8:
+            daily_hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
+            if hours_sum != daily_hours:
                 self.add_error(
                     None,
                     (
-                        f"Non Extra Time Working Hours must add up to 8, they currently add up to {hours_sum}"
+                        f"Non Extra Time Working Hours must add up to {daily_hours}, they currently add up to {hours_sum}"
                     ),
                 )
 
