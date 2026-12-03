@@ -1,0 +1,101 @@
+{% extends "home/home.html" %}
+{% block content %}
+  <section class="jumbotron text-center">
+    <div class="container">
+      <h1>Dashboard</h1>
+      <p>{{ year }}</p>
+    </div>
+  </section>
+  <div class="clearfix">
+    <a class="btn btn-info left" href="{% url 'dashboard' %}?{{ prev_year }}">Previous Year</a>
+    <a class="btn btn-info center" href="{% url 'home' %}">Back to Home</a>
+    <a class="btn btn-info right" href="{% url 'dashboard' %}?{{ next_year }}">Next Year</a>
+  </div>
+  <div class="album py-5 bg-light">
+    <div class="container">
+      <div class="row">
+        <div class="col-sm-3">
+          <h5>Years</h5>
+          {% for year_link in years %}
+            <a href="{% url 'dashboard' %}?year={{ year_link }}">{{ year_link }}</a><br>
+          {% endfor %}
+        </div>
+        <div class="col-sm-9">
+          <table class="table table-bordered">
+            <tr>
+              <th>Hours worked</th>
+              <td>{{ summary.hours_worked }}</td>
+            </tr>
+            <tr>
+              <th>Target</th>
+              <td>{{ summary.target }}</td>
+            </tr>
+            <tr>
+              <th>Overtime</th>
+              <td>{{ summary.overtime }}</td>
+            </tr>
+            <tr>
+              <th>Leave left</th>
+              <td>{{ summary.leave_left|floatformat:-1 }} / {{ summary.annual_leave_days }} days</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-8">
+          <h5>Hours worked versus target</h5>
+          <div style="width: 100%;">
+            <canvas id="monthly-chart"></canvas>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <h5>Leave</h5>
+          <p>Taken: {{ summary.leave_taken|floatformat:-1 }} days</p>
+          <div style="width: 100%;">
+            <canvas id="leave-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ monthly_chart|json_script:"monthly-chart-data" }}
+  {{ leave_chart|json_script:"leave-chart-data" }}
+{% endblock %}
+{% block charts %}
+  <script type="text/javascript">
+    (function () {
+      var monthly = JSON.parse(document.getElementById("monthly-chart-data").textContent);
+      var leave = JSON.parse(document.getElementById("leave-chart-data").textContent);
+      new Chart(document.getElementById("monthly-chart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: monthly.labels,
+          datasets: [
+            {
+              label: "Hours worked",
+              data: monthly.hours_worked,
+              backgroundColor: "LightSalmon"
+            },
+            {
+              label: "Target",
+              data: monthly.targets,
+              backgroundColor: "LightSkyBlue"
+            }
+          ]
+        },
+        options: { responsive: true }
+      });
+      new Chart(document.getElementById("leave-chart").getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: ["Taken", "Left"],
+          datasets: [{
+            data: [leave.taken, leave.left],
+            backgroundColor: ["LightGreen", "MediumAquaMarine"]
+          }]
+        },
+        options: { responsive: true }
+      });
+    })();
+  </script>
+{% endblock %}

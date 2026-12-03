@@ -179,3 +179,59 @@ def test_parse_dashboard_year_falls_back_when_invalid(raw):
 
     today = date(2026, 12, 3)
     assert parse_dashboard_year(raw, [2019, 2020], today=today) == 2020
+
+
+def test_dashboard_page_without_data_is_zeros(client):
+    response = client.get("/dashboard/")
+    assert response.status_code == 200
+    assert response.context["year"] == date.today().year
+    summary = response.context["summary"]
+    assert summary.hours_worked == 0
+    assert summary.target == 0
+    assert summary.overtime == 0
+    assert summary.leave_taken == 0
+    assert summary.leave_left == summary.annual_leave_days
+    content = response.content.decode()
+    assert 'id="monthly-chart-data"' in content
+    assert 'id="leave-chart-data"' in content
+    assert 'id="monthly-chart"' in content
+    assert 'id="leave-chart"' in content
+
+
+def test_dashboard_empty_year_query_is_zeros(client):
+    response = client.get("/dashboard/", {"year": "1990"})
+    assert response.status_code == 200
+    assert response.context["year"] == 1990
+    assert response.context["summary"].hours_worked == 0
+    assert response.context["summary"].target == 0
+    assert response.context["summary"].overtime == 0
+
+
+def test_dashboard_page_shows_known_numbers(client):
+    _add_day(date(YEAR, 1, 5), office_working_hours=8, extra_time_working_hours=2)
+    _add_day(date(YEAR, 1, 6), office_working_hours=0, vacation_hours=8)
+    response = client.get("/dashboard/", {"year": str(YEAR)})
+    assert response.status_code == 200
+    summary = response.context["summary"]
+    assert summary.hours_worked == 10
+    assert summary.target == 16
+    assert summary.overtime == -6
+    assert summary.leave_taken == 1
+    assert summary.leave_left == summary.annual_leave_days - 1
+    assert response.context["monthly_chart"]["hours_worked"][0] == 10
+    assert response.context["monthly_chart"]["targets"][0] == 16
+    content = response.content.decode()
+    assert 'id="monthly-chart-data"' in content
+    assert "10" in content
+
+
+def test_dashboard_invalid_year_still_renders(client):
+    response = client.get("/dashboard/", {"year": "abc"})
+    assert response.status_code == 200
+    assert response.context["year"] == date.today().year
+
+
+def test_home_and_navbar_link_to_the_dashboard(client):
+    home = client.get("/").content.decode()
+    assert 'href="/dashboard/"' in home
+    assert "Dashboard" in home

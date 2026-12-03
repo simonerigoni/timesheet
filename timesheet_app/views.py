@@ -9,6 +9,7 @@ from django.utils.safestring import mark_safe
 from django.views import generic
 
 from .bulk_edit import DAY_TYPES, HOURS_FIELDS, set_day_type, set_hours_type
+from .dashboard import parse_dashboard_year, year_dashboard
 from .forms import PaycheckForm, TimesheetDayForm, WorkingDayForm
 from .models import Paycheck, TimesheetDay, WorkingDay
 from .reports import get_day_data, get_hour_data, get_paycheck_data, get_years
@@ -144,6 +145,33 @@ class YearView(generic.ListView):
         context["prev_year"] = prev_year(d)
         context["next_year"] = next_year(d)
         return context
+
+
+def dashboard(request):
+    """Hours versus target, overtime and leave left for a selected year."""
+    years = get_years()
+    year = parse_dashboard_year(request.GET.get("year"), years)
+    summary = year_dashboard(year)
+    return render(
+        request,
+        "timesheet/dashboard.html",
+        {
+            "year": year,
+            "years": years,
+            "prev_year": urlencode({"year": year - 1}),
+            "next_year": urlencode({"year": year + 1}),
+            "summary": summary,
+            "monthly_chart": {
+                "labels": [calendar.month_abbr[month.month] for month in summary.months],
+                "hours_worked": [month.hours_worked for month in summary.months],
+                "targets": [month.target for month in summary.months],
+            },
+            "leave_chart": {
+                "taken": summary.leave_taken,
+                "left": max(summary.leave_left, 0),
+            },
+        },
+    )
 
 
 def timesheetday(request, timesheetday_id):

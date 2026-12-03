@@ -28,6 +28,7 @@ urlpatterns = [
     path("", timesheet_app.views.timesheet, name="home"),
     path("month/", timesheet_app.views.MonthView.as_view(), name="month"),
     path("year/", timesheet_app.views.YearView.as_view(), name="year"),
+    path("dashboard/", timesheet_app.views.dashboard, name="dashboard"),
     path(
         "timesheetday/edit/<int:timesheetday_id>/",
         timesheet_app.views.timesheetday,
