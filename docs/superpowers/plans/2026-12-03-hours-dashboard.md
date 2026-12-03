@@ -84,7 +84,9 @@ def test_env_non_negative_int_parses_zero_and_positive():
     )
     assert (
         _env_non_negative_int(
-            "TIMESHEET_ANNUAL_LEAVE_DAYS", default=26, environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": " 30 "}
+            "TIMESHEET_ANNUAL_LEAVE_DAYS",
+            default=26,
+            environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": " 30 "},
         )
         == 30
     )
@@ -93,7 +95,9 @@ def test_env_non_negative_int_parses_zero_and_positive():
 def test_env_non_negative_int_rejects_invalid_and_negative():
     with pytest.raises(ValueError, match="TIMESHEET_ANNUAL_LEAVE_DAYS"):
         _env_non_negative_int(
-            "TIMESHEET_ANNUAL_LEAVE_DAYS", default=26, environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": "many"}
+            "TIMESHEET_ANNUAL_LEAVE_DAYS",
+            default=26,
+            environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": "many"},
         )
     with pytest.raises(ValueError, match="TIMESHEET_ANNUAL_LEAVE_DAYS"):
         _env_non_negative_int(
@@ -115,9 +119,7 @@ Run: `uv run pytest tests/test_config.py -v`
 Add to `config.py`, same style as `_env_bool`:
 
 ```python
-def _env_non_negative_int(
-    name: str, default: int, environ: Mapping[str, str] | None = None
-) -> int:
+def _env_non_negative_int(name: str, default: int, environ: Mapping[str, str] | None = None) -> int:
     """Parse a non-negative integer environment variable."""
     raw = _environ(environ).get(name)
     if raw is None or raw.strip() == "":
@@ -162,12 +164,14 @@ Document it in the README "Local configuration" list.
 ```python
 DEFAULT_DAILY_HOURS = 8  # same value as reports.HOURS_PER_DAY
 
+
 @dataclass(frozen=True)
 class MonthHours:
     month: int  # 1..12
     hours_worked: int
     target: int
     overtime: int
+
 
 @dataclass(frozen=True)
 class YearDashboard:
@@ -179,6 +183,7 @@ class YearDashboard:
     leave_left: float  # days
     annual_leave_days: int
     months: tuple[MonthHours, ...]  # always 12 entries, January first
+
 
 def default_dashboard_year(years: list[int], today: date | None = None) -> int: ...
 def parse_dashboard_year(raw: str | None, years: list[int], today: date | None = None) -> int: ...

@@ -17,7 +17,7 @@ repos:
         name: ruff format
         entry: uv run ruff format --force-exclude
         language: system
-        types_or: [python, pyi]
+        types_or: [python, pyi, markdown]
       - id: pyright
         name: pyright
         entry: uv run pyright
