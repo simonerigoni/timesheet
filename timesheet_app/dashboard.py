@@ -1,18 +1,11 @@
-"""Hours versus target, overtime and leave left for a year.
-
-The default daily hours are hard-coded here so the later configurable-hours branch
-can replace DEFAULT_DAILY_HOURS in one place. Keep the value equal to reports.HOURS_PER_DAY.
-"""
+"""Hours versus target, overtime and leave left for a year."""
 
 from dataclasses import dataclass
 from datetime import date
 
-from timesheet_project import config
+from django.conf import settings
 
 from .models import TimesheetDay, WorkingDay
-
-# Same 8-hour day the report uses (reports.HOURS_PER_DAY).
-DEFAULT_DAILY_HOURS = 8
 
 # Hours that count as time actually worked. Vacation and other absence types do not.
 WORKED_HOUR_FIELDS = (
@@ -72,15 +65,16 @@ def _worked_hours(day: WorkingDay) -> int:
 def year_dashboard(year: int, annual_leave_days: int | None = None) -> YearDashboard:
     """Summary numbers and per-month series for one year. A year with no data is all zeros."""
     if annual_leave_days is None:
-        annual_leave_days = config.ANNUAL_LEAVE_DAYS
+        annual_leave_days = settings.TIMESHEET_ANNUAL_LEAVE_DAYS
 
+    daily_hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
     target_by_month = [0] * 12
     worked_by_month = [0] * 12
     vacation_hours = 0
 
     for day in TimesheetDay.objects.filter(date__year=year):
         if day.day_type == "WOD":
-            target_by_month[day.date.month - 1] += DEFAULT_DAILY_HOURS
+            target_by_month[day.date.month - 1] += daily_hours
 
     for day in WorkingDay.objects.filter(date__year=year):
         worked_by_month[day.date.month - 1] += _worked_hours(day)
@@ -97,7 +91,7 @@ def year_dashboard(year: int, annual_leave_days: int | None = None) -> YearDashb
     )
     hours_worked = sum(worked_by_month)
     target = sum(target_by_month)
-    leave_taken = vacation_hours / DEFAULT_DAILY_HOURS
+    leave_taken = vacation_hours / daily_hours
     return YearDashboard(
         year=year,
         hours_worked=hours_worked,

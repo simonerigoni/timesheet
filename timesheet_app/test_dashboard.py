@@ -3,6 +3,7 @@
 from datetime import date
 
 import pytest
+from django.test import override_settings
 
 from timesheet_app.models import TimesheetDay, WorkingDay
 
@@ -82,6 +83,19 @@ def test_half_day_of_vacation_is_half_a_leave_day():
     assert summary.overtime == -4
     assert summary.leave_taken == 0.5
     assert summary.leave_left == 25.5
+
+
+@override_settings(TIMESHEET_DEFAULT_DAILY_HOURS=6)
+def test_target_and_leave_use_the_configured_daily_hours():
+    from timesheet_app.dashboard import year_dashboard
+
+    _add_day(date(YEAR, 1, 5), office_working_hours=0, vacation_hours=6)
+    summary = year_dashboard(YEAR, annual_leave_days=26)
+    assert summary.target == 6
+    assert summary.hours_worked == 0
+    assert summary.overtime == -6
+    assert summary.leave_taken == 1
+    assert summary.leave_left == 25
 
 
 def test_smartworking_counts_as_worked_hours():
