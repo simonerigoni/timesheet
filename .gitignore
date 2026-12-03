@@ -28,6 +28,10 @@ pyvenv.cfg
 # The database (see data/DATA.md)
 data/*.sqlite3
 
+# Output of collectstatic (STATIC_ROOT) and uploaded files (MEDIA_ROOT)
+staticfiles/
+media/
+
 # Pytest-django test database copies
 **/test_db.sqlite3
 **/test_*.sqlite3
