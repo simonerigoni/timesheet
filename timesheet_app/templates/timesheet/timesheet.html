@@ -12,7 +12,6 @@
           <div class="col-sm-6">
             <h3>Years</h3>
             {% for year in years %}
-              <!-- <a href="'{% url 'month' %}?month={{ year }}-1">{{ year }}</a><br> -->
               <a href="{% url 'year' %}?year={{ year }}">{{ year }}</a><br>
             {% endfor %}
           </div>
@@ -105,10 +104,6 @@
                 }
               };
 
-              // window.onload = function() {
-              //   var ctx = document.getElementById('pie-chart').getContext('2d');
-              //   window.myPie = new Chart(ctx, pie_chart_config);
-              // };
             </script>
           </div>
         </div>

@@ -27,7 +27,7 @@ def _load_local_settings():
         # override=False: process environment wins over .env.
         load_dotenv(env_path, override=False)
     else:
-        raise Exception("Error: .env was not found in the project folder")
+        raise ImproperlyConfigured("Error: .env was not found in the project folder")
 
 
 def _environ(environ: Mapping[str, str] | None) -> Mapping[str, str]:

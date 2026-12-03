@@ -12,7 +12,6 @@ dependencies = [
     "holidays>=0.108",
     "python-dateutil>=2.9.0.post0,<3",
     "python-dotenv>=1.2.4",
-    "pytz>=2026.6",
 ]
 
 
