@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.0/ref/settings/
 """
 
+# python -m timesheet_project.settings
+
 import os
+
+from . import config
 
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,13 +23,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/3.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "5f9n-i1(kp!@=da#h&ol%&2*iwx@lern%9kovf!awf33*w74m)"
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+# Secret values and DEBUG come from config (environment / required .env file).
+DEBUG = config.DEBUG
+SECRET_KEY = config.SECRET_KEY
+ALLOWED_HOSTS = config.ALLOWED_HOSTS
+ENV = config.ENV
 
 
 # Application definition
@@ -112,8 +114,6 @@ TIME_ZONE = "UTC"
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -125,3 +125,12 @@ STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+
+if __name__ == "__main__":
+    print("Settings")
+    print(f"{BASE_DIR = }")
+    print(f"{DEBUG = }")
+    print(f"{ALLOWED_HOSTS = }")
+    print(f"{DATABASES['default']['NAME'] = }")
+    print(f"SECRET_KEY is set = {bool(SECRET_KEY)}")

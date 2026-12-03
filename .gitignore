@@ -16,12 +16,14 @@ pyvenv.cfg
 *.pdf
 
 
+# Local settings (see .env.example)
+.env
+
 # uv / tooling
 .venv/
 .pytest_cache/
 .ruff_cache/
 .coverage
-COVERAGE.md
 
 # Pytest-django test database copies
 **/test_db.sqlite3
