@@ -74,7 +74,7 @@ For anything other than local use, set:
 - `TIMESHEET_HOLIDAYS_COUNTRY` — ISO country code for public holidays (default: `IT`)
 - `TIMESHEET_HOLIDAYS_SUBDIVISION` — province or state of that country (default: `MI` when the country is `IT`, otherwise empty; empty means national holidays only)
 - `TIMESHEET_DEFAULT_DAILY_HOURS` — hours in a working day (default: `8`; must be between 1 and 24)
-- `TIMESHEET_ANNUAL_LEAVE_DAYS` — yearly vacation allowance in days (default: `26`)
+- `TIMESHEET_ANNUAL_LEAVE_DAYS` — yearly vacation allowance in days (default: `26`). The dashboard subtracts vacation hours (`VAC`) only, at `TIMESHEET_DEFAULT_DAILY_HOURS` hours per day. PAR, sick leave, CIGO, mild illness and generic permits are separate entitlements.
 - `TIMESHEET_MAX_UPLOAD_MB` — maximum size of a payslip upload, in megabytes (default: `5`)
 
 Then run the checks with:
@@ -114,6 +114,10 @@ When selecting an Year we can see a detailed view of the year in which we can ch
 ![Month](images/month.JPG)
 
 When selecting a Month we have a detailed calendar view in which we can change the composition of the Working Day
+
+![Dashboard](images/dashboard.png)
+
+The Dashboard (linked from the navigation) shows a year of hours worked versus the target, overtime and leave left. Target is the number of working days times `TIMESHEET_DEFAULT_DAILY_HOURS` (8 by default), the same setting the report uses. Hours worked are office, extra and smartworking hours. Overtime is hours worked minus the target, and can be negative when there is a deficit. Leave left is the yearly vacation allowance (`TIMESHEET_ANNUAL_LEAVE_DAYS`, 26 days by default) minus vacation hours taken, converted to days at that daily hours value. PAR, sick leave and other permits are not subtracted from this allowance.
 
 Results are better explained in this [blog post](https://medium.com/@simone-rigoni01/just-another-boring-timesheet-django-application-39c59e55a0ee)
 
