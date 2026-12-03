@@ -25,6 +25,9 @@ pyvenv.cfg
 .ruff_cache/
 .coverage
 
+# The database (see data/DATA.md)
+data/*.sqlite3
+
 # Pytest-django test database copies
 **/test_db.sqlite3
 **/test_*.sqlite3
