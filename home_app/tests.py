@@ -1,6 +1,6 @@
 from django.test import RequestFactory
 
-from home.views import home, welcome
+from home_app.views import home, welcome
 
 
 def test_home_and_welcome_views_render():

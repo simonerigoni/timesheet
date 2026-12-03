@@ -1,6 +1,6 @@
 from django.test import RequestFactory
 
-from hello_world.views import hello_world
+from hello_world_app.views import hello_world
 
 
 def test_hello_world_view_renders():

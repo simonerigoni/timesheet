@@ -4,8 +4,8 @@ from datetime import date
 import pytest
 from django.test import Client
 
-from timesheet.models import TimesheetDay, WorkingDay
-from timesheet.utils import MonthCalendar, YearCalendar
+from timesheet_app.models import TimesheetDay, WorkingDay
+from timesheet_app.utils import MonthCalendar, YearCalendar
 
 
 def _seed_month(year, month, day_type="NWD"):

@@ -2,8 +2,8 @@ from datetime import date
 
 import pytest
 
-from timesheet.models import Paycheck, TimesheetDay, WorkingDay
-from timesheet.views import get_date, next_month, next_year, prev_month, prev_year
+from timesheet_app.models import Paycheck, TimesheetDay, WorkingDay
+from timesheet_app.views import get_date, next_month, next_year, prev_month, prev_year
 
 
 @pytest.mark.django_db

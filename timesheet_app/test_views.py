@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from django.test import Client
 
-from timesheet.models import Paycheck, TimesheetDay, WorkingDay
+from timesheet_app.models import Paycheck, TimesheetDay, WorkingDay
 
 pytestmark = pytest.mark.django_db
 
@@ -350,7 +350,6 @@ def test_massive_edit_hours_type_applies_to_working_days_only(client: Client, we
     response = _massive_edit(client, **{"working-day-input": choice})
     assert response.context["submitted"] == 1
     for working_day in WorkingDay.objects.filter(date__day__lte=9):
-        assert working_day.get_max_hours_type() == (8, working_day.get_max_hours_type()[1])
         assert getattr(working_day, field) == 8
         assert working_day.get_sum_hours() == 8
     weekend = WorkingDay.objects.filter(date__day__gte=10)

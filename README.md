@@ -58,7 +58,7 @@ The dropdown is from this [post](https://web.archive.org/web/20190717091931/http
 
 ## Running the code
 
-To run the application `uv run python manage.py runserver` from the `timesheet_project` folder (or `uv run python timesheet_project/manage.py runserver` from the project root). The default url to connect to it is http://127.0.0.1:8000/
+To run the application `uv run python manage.py runserver`. The default url to connect to it is http://127.0.0.1:8000/
 
 ## Results
 
