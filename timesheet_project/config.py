@@ -98,6 +98,11 @@ def _max_upload_mb(environ: Mapping[str, str] | None = None) -> int:
     return _env_int("TIMESHEET_MAX_UPLOAD_MB", 5, environ, minimum=1)
 
 
+def _annual_leave_days(environ: Mapping[str, str] | None = None) -> int:
+    """Yearly vacation allowance in days (ferie). Defaults to 26."""
+    return _env_int("TIMESHEET_ANNUAL_LEAVE_DAYS", 26, environ, minimum=0)
+
+
 def _holidays_place(environ: Mapping[str, str] | None = None) -> tuple[str, str | None]:
     """Country and optional subdivision used for public holidays.
 
@@ -135,6 +140,7 @@ SECRET_KEY = _secret_key()
 ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", default=[])
 HOLIDAYS_COUNTRY, HOLIDAYS_SUBDIVISION = _holidays_place()
 DEFAULT_DAILY_HOURS = _default_daily_hours()
+ANNUAL_LEAVE_DAYS = _annual_leave_days()
 MAX_UPLOAD_MB = _max_upload_mb()
 
 if __name__ == "__main__":
@@ -146,5 +152,6 @@ if __name__ == "__main__":
     print(f"{HOLIDAYS_COUNTRY = }")
     print(f"{HOLIDAYS_SUBDIVISION = }")
     print(f"{DEFAULT_DAILY_HOURS = }")
+    print(f"{ANNUAL_LEAVE_DAYS = }")
     print(f"{MAX_UPLOAD_MB = }")
     print(f"SECRET_KEY is set = {bool(SECRET_KEY)}")

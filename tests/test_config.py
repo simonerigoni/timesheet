@@ -145,6 +145,28 @@ def test_max_upload_mb_rejects_invalid_values(raw):
         _max_upload_mb(environ={"TIMESHEET_MAX_UPLOAD_MB": raw})
 
 
+def test_annual_leave_days_defaults_to_twenty_six():
+    from timesheet_project.config import _annual_leave_days
+
+    assert _annual_leave_days(environ={}) == 26
+    assert _annual_leave_days(environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": "  "}) == 26
+
+
+def test_annual_leave_days_reads_the_environment():
+    from timesheet_project.config import _annual_leave_days
+
+    assert _annual_leave_days(environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": "0"}) == 0
+    assert _annual_leave_days(environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": " 30 "}) == 30
+
+
+@pytest.mark.parametrize("raw", ["-1", "many"])
+def test_annual_leave_days_rejects_invalid_values(raw):
+    from timesheet_project.config import _annual_leave_days
+
+    with pytest.raises(ImproperlyConfigured, match="TIMESHEET_ANNUAL_LEAVE_DAYS"):
+        _annual_leave_days(environ={"TIMESHEET_ANNUAL_LEAVE_DAYS": raw})
+
+
 def test_holidays_place_defaults_to_italy_and_milan():
     from timesheet_project.config import _holidays_place
 
@@ -195,4 +217,5 @@ def test_django_timesheet_settings_are_exposed():
     assert django_settings.TIMESHEET_HOLIDAYS_COUNTRY == "IT"
     assert django_settings.TIMESHEET_HOLIDAYS_SUBDIVISION == "MI"
     assert django_settings.TIMESHEET_DEFAULT_DAILY_HOURS == 8
+    assert django_settings.TIMESHEET_ANNUAL_LEAVE_DAYS == 26
     assert django_settings.TIMESHEET_MAX_UPLOAD_MB == 5
