@@ -106,3 +106,93 @@ def test_django_env_setting_is_exposed():
 
     expected = os.environ.get("ENV", "local")
     assert django_settings.ENV == expected
+
+
+def test_default_daily_hours_is_eight_when_unset():
+    from timesheet_project.config import _default_daily_hours
+
+    assert _default_daily_hours(environ={}) == 8
+    assert _default_daily_hours(environ={"TIMESHEET_DEFAULT_DAILY_HOURS": "  "}) == 8
+
+
+def test_default_daily_hours_reads_the_environment():
+    from timesheet_project.config import _default_daily_hours
+
+    assert _default_daily_hours(environ={"TIMESHEET_DEFAULT_DAILY_HOURS": "6"}) == 6
+    assert _default_daily_hours(environ={"TIMESHEET_DEFAULT_DAILY_HOURS": "24"}) == 24
+
+
+@pytest.mark.parametrize("raw", ["0", "-1", "25", "8.5", "eight"])
+def test_default_daily_hours_rejects_invalid_values(raw):
+    from timesheet_project.config import _default_daily_hours
+
+    with pytest.raises(ImproperlyConfigured, match="TIMESHEET_DEFAULT_DAILY_HOURS"):
+        _default_daily_hours(environ={"TIMESHEET_DEFAULT_DAILY_HOURS": raw})
+
+
+def test_max_upload_mb_defaults_to_five():
+    from timesheet_project.config import _max_upload_mb
+
+    assert _max_upload_mb(environ={}) == 5
+    assert _max_upload_mb(environ={"TIMESHEET_MAX_UPLOAD_MB": "10"}) == 10
+
+
+@pytest.mark.parametrize("raw", ["0", "-1", "two"])
+def test_max_upload_mb_rejects_invalid_values(raw):
+    from timesheet_project.config import _max_upload_mb
+
+    with pytest.raises(ImproperlyConfigured, match="TIMESHEET_MAX_UPLOAD_MB"):
+        _max_upload_mb(environ={"TIMESHEET_MAX_UPLOAD_MB": raw})
+
+
+def test_holidays_place_defaults_to_italy_and_milan():
+    from timesheet_project.config import _holidays_place
+
+    assert _holidays_place(environ={}) == ("IT", "MI")
+
+
+def test_holidays_place_reads_the_environment():
+    from timesheet_project.config import _holidays_place
+
+    assert _holidays_place(
+        environ={"TIMESHEET_HOLIDAYS_COUNTRY": "US", "TIMESHEET_HOLIDAYS_SUBDIVISION": "CA"}
+    ) == ("US", "CA")
+
+
+def test_holidays_place_blank_subdivision_means_national_holidays_only():
+    from timesheet_project.config import _holidays_place
+
+    assert _holidays_place(
+        environ={"TIMESHEET_HOLIDAYS_COUNTRY": "IT", "TIMESHEET_HOLIDAYS_SUBDIVISION": "  "}
+    ) == ("IT", None)
+
+
+def test_holidays_place_has_no_subdivision_default_outside_italy():
+    from timesheet_project.config import _holidays_place
+
+    assert _holidays_place(environ={"TIMESHEET_HOLIDAYS_COUNTRY": "US"}) == ("US", None)
+
+
+def test_holidays_place_rejects_an_unknown_country():
+    from timesheet_project.config import _holidays_place
+
+    with pytest.raises(ImproperlyConfigured, match="TIMESHEET_HOLIDAYS_COUNTRY"):
+        _holidays_place(environ={"TIMESHEET_HOLIDAYS_COUNTRY": "ZZ"})
+
+
+def test_holidays_place_rejects_an_unknown_subdivision():
+    from timesheet_project.config import _holidays_place
+
+    with pytest.raises(ImproperlyConfigured, match="TIMESHEET_HOLIDAYS_SUBDIVISION"):
+        _holidays_place(
+            environ={"TIMESHEET_HOLIDAYS_COUNTRY": "IT", "TIMESHEET_HOLIDAYS_SUBDIVISION": "ZZ"}
+        )
+
+
+def test_django_timesheet_settings_are_exposed():
+    from django.conf import settings as django_settings
+
+    assert django_settings.TIMESHEET_HOLIDAYS_COUNTRY == "IT"
+    assert django_settings.TIMESHEET_HOLIDAYS_SUBDIVISION == "MI"
+    assert django_settings.TIMESHEET_DEFAULT_DAILY_HOURS == 8
+    assert django_settings.TIMESHEET_MAX_UPLOAD_MB == 5

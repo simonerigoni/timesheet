@@ -71,6 +71,10 @@ For anything other than local use, set:
 - `DJANGO_DEBUG` — `true` or `false` (default: `true`)
 - `DJANGO_SECRET_KEY` — required (see `.env.example` for a local dummy)
 - `DJANGO_ALLOWED_HOSTS` — comma-separated hostnames (default: empty; fine for local `DEBUG`)
+- `TIMESHEET_HOLIDAYS_COUNTRY` — ISO country code for public holidays (default: `IT`)
+- `TIMESHEET_HOLIDAYS_SUBDIVISION` — province or state of that country (default: `MI` when the country is `IT`, otherwise empty; empty means national holidays only)
+- `TIMESHEET_DEFAULT_DAILY_HOURS` — hours in a working day (default: `8`; must be between 1 and 24)
+- `TIMESHEET_MAX_UPLOAD_MB` — maximum size of a payslip upload, in megabytes (default: `5`)
 
 Then run the checks with:
 

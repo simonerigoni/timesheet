@@ -1,10 +1,9 @@
 """The numbers of the report page: days, hours and paychecks of the selected years."""
 
+from django.conf import settings
 from django.db.models import Sum
 
 from .models import Paycheck, TimesheetDay, WorkingDay
-
-HOURS_PER_DAY = 8
 
 # Label shown in the report -> WorkingDay field, in the order of the report.
 HOUR_FIELDS = {
@@ -27,14 +26,15 @@ def get_years() -> list[int]:
 
 
 def get_day_data(years: list[int]) -> dict[str, tuple[int, int]]:
-    """Number of days and of hours (8 per day) by day type, plus the total."""
+    """Number of days and of hours (daily hours per day) by day type, plus the total."""
     days = TimesheetDay.objects.filter(date__year__in=years)
     working = days.filter(day_type="WOD").count()
     non_working = days.exclude(day_type="WOD").count()
+    hours = settings.TIMESHEET_DEFAULT_DAILY_HOURS
     return {
-        "Working Day": (working, working * HOURS_PER_DAY),
-        "Non Working Day": (non_working, non_working * HOURS_PER_DAY),
-        "Total": (working + non_working, (working + non_working) * HOURS_PER_DAY),
+        "Working Day": (working, working * hours),
+        "Non Working Day": (non_working, non_working * hours),
+        "Total": (working + non_working, (working + non_working) * hours),
     }
 
 

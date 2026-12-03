@@ -65,6 +65,67 @@ def _secret_key(environ: Mapping[str, str] | None = None) -> str:
     raise ImproperlyConfigured("DJANGO_SECRET_KEY is required")
 
 
+def _env_int(
+    name: str,
+    default: int,
+    environ: Mapping[str, str] | None = None,
+    *,
+    minimum: int,
+    maximum: int | None = None,
+) -> int:
+    """Parse an integer environment variable and check it is in range."""
+    raw = _environ(environ).get(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        raise ImproperlyConfigured(f"{name} must be an integer") from None
+    if value < minimum or (maximum is not None and value > maximum):
+        if maximum is None:
+            raise ImproperlyConfigured(f"{name} must be >= {minimum}")
+        raise ImproperlyConfigured(f"{name} must be >= {minimum} and <= {maximum}")
+    return value
+
+
+def _default_daily_hours(environ: Mapping[str, str] | None = None) -> int:
+    """Hours in a working day. Defaults to 8. Must be between 1 and 24."""
+    return _env_int("TIMESHEET_DEFAULT_DAILY_HOURS", 8, environ, minimum=1, maximum=24)
+
+
+def _max_upload_mb(environ: Mapping[str, str] | None = None) -> int:
+    """Maximum size of a payslip upload, in megabytes. Defaults to 5."""
+    return _env_int("TIMESHEET_MAX_UPLOAD_MB", 5, environ, minimum=1)
+
+
+def _holidays_place(environ: Mapping[str, str] | None = None) -> tuple[str, str | None]:
+    """Country and optional subdivision used for public holidays.
+
+    Defaults to Italy and Milan (MI), which is what the application used to hard-code
+    (national Italian holidays plus Sant'Ambrogio). A blank subdivision means national
+    holidays only. If the subdivision is unset, Milan is used only when the country is IT.
+    """
+    import holidays
+
+    raw_country = _environ(environ).get("TIMESHEET_HOLIDAYS_COUNTRY")
+    country = (raw_country or "IT").strip() or "IT"
+    raw_subdiv = _environ(environ).get("TIMESHEET_HOLIDAYS_SUBDIVISION")
+    if raw_subdiv is None:
+        subdiv: str | None = "MI" if country == "IT" else None
+    else:
+        subdiv = raw_subdiv.strip() or None
+    try:
+        holidays.country_holidays(country, subdiv=subdiv, years=2000)
+    except NotImplementedError as exc:
+        setting = (
+            "TIMESHEET_HOLIDAYS_SUBDIVISION"
+            if subdiv is not None and "subdivision" in str(exc).lower()
+            else "TIMESHEET_HOLIDAYS_COUNTRY"
+        )
+        raise ImproperlyConfigured(f"{setting} is not valid: {exc}") from exc
+    return country, subdiv
+
+
 if not os.getenv("ENV"):
     _load_local_settings()
 
@@ -72,6 +133,9 @@ ENV = os.getenv("ENV", "local")
 DEBUG = _env_bool("DJANGO_DEBUG", default=True)
 SECRET_KEY = _secret_key()
 ALLOWED_HOSTS = _env_list("DJANGO_ALLOWED_HOSTS", default=[])
+HOLIDAYS_COUNTRY, HOLIDAYS_SUBDIVISION = _holidays_place()
+DEFAULT_DAILY_HOURS = _default_daily_hours()
+MAX_UPLOAD_MB = _max_upload_mb()
 
 if __name__ == "__main__":
     print("Config")
@@ -79,4 +143,8 @@ if __name__ == "__main__":
     print(f"{ENV = }")
     print(f"{DEBUG = }")
     print(f"{ALLOWED_HOSTS = }")
+    print(f"{HOLIDAYS_COUNTRY = }")
+    print(f"{HOLIDAYS_SUBDIVISION = }")
+    print(f"{DEFAULT_DAILY_HOURS = }")
+    print(f"{MAX_UPLOAD_MB = }")
     print(f"SECRET_KEY is set = {bool(SECRET_KEY)}")
