@@ -42,23 +42,55 @@ Also the working days/non working days are based on Italian legislation:
 * Christmas Day (Natale di Gesù) - 25/12/2020
 * St. Stephen’s Day (Santo Stefano) - 26/12/2020
 
-Some dummy data is present in the database `db.sqlite3` that can be used as reference
+Demo data to try the application can be created with `manage.py seed_demo_data`. Have a look at the `data` folder and its [DATA.md](data/DATA.md) file.
 
 ## Software and Libraries
 
 This project uses Python 3.15 and the following libraries:
 * [Django](https://www.djangoproject.com/)
 * [holidays](https://pypi.org/project/holidays/)
-
-Set up the project with `uv sync` from the project folder. Then run checks with `uv run pre-commit run --all-files` or `uv run pytest`.
+* [python-dotenv](https://pypi.org/project/python-dotenv/)
 
 The calendar views are based on this awesome [post](https://www.huiwenteo.com/normal/2018/07/24/django-calendar.html) from [www.huiwenteo.com](https://www.huiwenteo.com)
 
 The dropdown is from this [post](https://web.archive.org/web/20190717091931/https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://web.archive.org/web/20240806083243/https://bootstrapious.com/)
 
+## Local configuration
+
+To set up a local environment and install all dependencies, run `uv sync` from the project folder.
+
+Copy `.env.example` to `.env` and adjust the values if you need to:
+
+```bash
+cp .env.example .env
+```
+
+Settings are read in `timesheet_project/config.py`. A project-root `.env` is required unless `ENV` is already set in the process environment (CI sets `ENV=github`). When `.env` is loaded, values already set in the process environment still take precedence. `DJANGO_SECRET_KEY` is always required: local development uses the dummy in `.env.example`, and CI passes a test-only dummy. There is no in-code fallback key.
+
+For anything other than local use, set:
+
+- `ENV` — environment name (default: `local`; does not change `DEBUG`)
+- `DJANGO_DEBUG` — `true` or `false` (default: `true`)
+- `DJANGO_SECRET_KEY` — required (see `.env.example` for a local dummy)
+- `DJANGO_ALLOWED_HOSTS` — comma-separated hostnames (default: empty; fine for local `DEBUG`)
+
+Then run the checks with:
+
+```bash
+uv run pre-commit run --all-files
+uv run pytest
+```
+
 ## Running the code
 
-To run the application `uv run python manage.py runserver`. The default url to connect to it is http://127.0.0.1:8000/
+Create the database and fill it with demo data (see [DATA.md](data/DATA.md)):
+
+```bash
+uv run python manage.py migrate
+uv run python manage.py seed_demo_data
+```
+
+Then run the application with `uv run python manage.py runserver`. The default url to connect to it is http://127.0.0.1:8000/
 
 ## Results
 

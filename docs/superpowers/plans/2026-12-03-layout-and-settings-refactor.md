@@ -94,3 +94,10 @@
 ## Verification
 
 `uv sync --locked`, `uv run pytest --cov`, `uv run ruff check`, `uv run ruff format --check`, `uv run pyright`, `uv run pre-commit run --all-files`, `uv run python manage.py check`, `makemigrations --check`, fresh `migrate` + `seed_demo_data` on a temp DB, `runserver` + curl (home, year, month → 200), `gitleaks`.
+
+## Changes made while executing
+
+- Task order: the views split (Task 6) came before the seed command (Task 4), because `seed_demo_data` reuses `create_year` and `set_hours_type`.
+- `__main__` blocks: only modules that can run without a configured Django have one (`config`, `settings` with `python -m`, `manage`, `wsgi`, `asgi`). `years`, `reports`, `bulk_edit`, the seed command, `models`, `views`, `forms`, `utils` and `urls` import models at the top, so they fail with `AppRegistryNotReady` when run directly; a block there would be dead code.
+- `STATIC_ROOT` is `staticfiles/` (ignored) and uploaded payslips in `media/` are ignored too.
+- Existing behaviour that was fixed while splitting: massive edit matched choices with `in`, so "Reduction of Working Hours" was applied as "Working Hours"; a bad date or an empty first step was a server error.
