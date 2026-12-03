@@ -1,7 +1,9 @@
 from django.conf import settings
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
+
+from .validators import MaxUploadSizeValidator, PdfContentValidator
 
 # Create your models here.
 
@@ -212,7 +214,16 @@ class Paycheck(models.Model):
     net_salary = models.FloatField(
         default=0.0, validators=[MinValueValidator(0.0), MaxValueValidator(9999.99)]
     )
-    payslip = models.FileField(upload_to="timesheet/paycheck/payslips/", null=True, blank=True)
+    payslip = models.FileField(
+        upload_to="timesheet/paycheck/payslips/",
+        null=True,
+        blank=True,
+        validators=[
+            FileExtensionValidator(["pdf"]),
+            MaxUploadSizeValidator(),
+            PdfContentValidator(),
+        ],
+    )
 
     @property
     def difference_gross_net_salary(self):
