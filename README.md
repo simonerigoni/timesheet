@@ -49,10 +49,6 @@ This project uses Python 3.15 and the following libraries:
 * [holidays](https://pypi.org/project/holidays/)
 * [python-dotenv](https://pypi.org/project/python-dotenv/)
 
-The calendar views are based on this awesome [post](https://www.huiwenteo.com/normal/2018/07/24/django-calendar.html) from [www.huiwenteo.com](https://www.huiwenteo.com)
-
-The dropdown is from this [post](https://web.archive.org/web/20190717091931/https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://web.archive.org/web/20240806083243/https://bootstrapious.com/)
-
 ## Local configuration
 
 To set up a local environment and install all dependencies, run `uv sync` from the project folder.
@@ -119,6 +115,10 @@ When selecting a Month we have a detailed calendar view in which we can change t
 In the [TODO.md](TODO.md) file you can find the list of tasks and ongoing activities.
 
 ## Licensing and Acknowledgements
+
+The calendar views are based on this awesome [post](https://www.huiwenteo.com/normal/2018/07/24/django-calendar.html) from [www.huiwenteo.com](https://www.huiwenteo.com)
+
+The dropdown is from this [post](https://web.archive.org/web/20190717091931/https://bootstrapious.com/p/bootstrap-multiselect-dropdown) from [https://bootstrapious.com](https://web.archive.org/web/20240806083243/https://bootstrapious.com/)
 
 Thank you
 
