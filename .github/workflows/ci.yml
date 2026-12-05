@@ -17,6 +17,6 @@ permissions:
 
 jobs:
   ci:
-    uses: simonerigoni/github/.github/workflows/python-uv-ci.yml@47b0f4c8f10652b71690ef9c8d879ef2faee47b8 # v1.4
+    uses: simonerigoni/github/.github/workflows/python-uv-ci.yml@82a2b5cb845def93ea53981bef86247ce12d6080 # v1.6
     with:
       django-secret-key: django-insecure-ci-only
