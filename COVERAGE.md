@@ -27,7 +27,7 @@
 | timesheet\_project/\_\_init\_\_.py                     |        0 |        0 |    100% |
 | timesheet\_project/asgi.py                             |        6 |        6 |      0% |
 | timesheet\_project/config.py                           |       86 |       11 |     87% |
-| timesheet\_project/settings.py                         |       37 |       10 |     73% |
+| timesheet\_project/settings.py                         |       38 |       10 |     74% |
 | timesheet\_project/urls.py                             |        7 |        0 |    100% |
 | timesheet\_project/wsgi.py                             |        6 |        6 |      0% |
-| **TOTAL**                                              |  **679** |   **44** | **94%** |
+| **TOTAL**                                              |  **680** |   **44** | **94%** |
