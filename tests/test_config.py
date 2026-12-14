@@ -1,4 +1,7 @@
+"""Unit tests of the config module."""
+
 import os
+import runpy
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
@@ -198,3 +201,27 @@ def test_django_timesheet_settings_are_exposed():
     assert django_settings.TIMESHEET_HOLIDAYS_SUBDIVISION == "MI"
     assert django_settings.TIMESHEET_DEFAULT_DAILY_HOURS == 8
     assert django_settings.TIMESHEET_MAX_UPLOAD_MB == 5
+
+
+# Printed by `python -m timesheet_project.config`, in definition order.
+CONSTANTS = [
+    "PROJECT_NAME",
+    "ENV",
+    "DEBUG",
+    "ALLOWED_HOSTS",
+    "HOLIDAYS_COUNTRY",
+    "HOLIDAYS_SUBDIVISION",
+    "DEFAULT_DAILY_HOURS",
+    "MAX_UPLOAD_MB",
+]
+# Printed only as `X is set = True/False`, never with their value.
+SECRETS = ["SECRET_KEY"]
+
+
+def test_python_dash_m_prints_constants(capsys: pytest.CaptureFixture[str]) -> None:
+    """python -m timesheet_project.config prints the settings but not the secrets."""
+    namespace = runpy.run_module("timesheet_project.config", run_name="__main__")
+    lines = capsys.readouterr().out.splitlines()
+    expected = ["Config"] + [f"{name} = {namespace[name]!r}" for name in CONSTANTS]
+    expected += [f"{name} is set = {bool(namespace[name])}" for name in SECRETS]
+    assert lines == expected
