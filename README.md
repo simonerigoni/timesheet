@@ -42,17 +42,18 @@ Public holidays are computed from `TIMESHEET_HOLIDAYS_COUNTRY` and `TIMESHEET_HO
 
 ## Software and Libraries
 
-This project uses Python 3.15 and the following libraries:
-* [Django](https://www.djangoproject.com/)
-* [holidays](https://pypi.org/project/holidays/)
-* [python-dateutil](https://pypi.org/project/python-dateutil/)
-* [python-dotenv](https://pypi.org/project/python-dotenv/)
+This project uses Python 3.15 and the most important packages are:
+
+- [Django](https://www.djangoproject.com/)
+- [holidays](https://pypi.org/project/holidays/)
+- [python-dateutil](https://pypi.org/project/python-dateutil/)
+- [python-dotenv](https://pypi.org/project/python-dotenv/)
 
 The front end is loaded from [jsDelivr](https://www.jsdelivr.com/):
-* [Bootstrap](https://getbootstrap.com/) 4.5.0
-* [jQuery](https://jquery.com/) 3.5.1
-* [Chart.js](https://www.chartjs.org/) 2.9.3
-* [bootstrap-select](https://developer.snapappointments.com/bootstrap-select/) 1.13.14
+- [Bootstrap](https://getbootstrap.com/) 4.5.0
+- [jQuery](https://jquery.com/) 3.5.1
+- [Chart.js](https://www.chartjs.org/) 2.9.3
+- [bootstrap-select](https://developer.snapappointments.com/bootstrap-select/) 1.13.14
 
 ## Data
 
