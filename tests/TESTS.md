@@ -20,7 +20,7 @@ From the root of the repository, after `uv sync`:
 - `timesheet_app/test_seed_demo_data.py`: seeding creates two years of days and paychecks, with hours that match the day types and some time off and money, running it again keeps the existing data, and the reset rebuilds the same demo data.
 - `timesheet_app/test_views.py`: the home page, adding and deleting a year, the report numbers, the month and year navigation, editing a day, a working day and a paycheck, and the massive edit of a range of days.
 
-`tests/test_config.py` also has an `if __name__ == "__main__":` block, which is tested too.
+`timesheet_project/config.py` also has an `if __name__ == "__main__":` block, which is tested too.
 
 ## Fixtures
 
